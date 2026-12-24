@@ -70,6 +70,7 @@ import com.fongmi.android.tv.ui.dialog.SubtitleDialog;
 import com.fongmi.android.tv.utils.Downloader;
 import com.fongmi.android.tv.player.exo.ExoUtil;
 import com.fongmi.android.tv.player.Players;
+import com.fongmi.android.tv.player.SegmentUtil;
 import com.fongmi.android.tv.player.Source;
 import com.fongmi.android.tv.player.danmu.Parser;
 import com.fongmi.android.tv.utils.Timer;
@@ -150,6 +151,9 @@ public class VideoActivity extends BaseActivity implements Clock.Callback, Custo
     private List<String> mBroken;
     private History mHistory;
     private Players mPlayers;
+    private int citemStart = -1;
+    private int citemEnd = -1;
+    private int citemGeneration;
     private boolean foreground;
     private boolean fullscreen;
     private boolean initTrack;
@@ -384,6 +388,9 @@ public class VideoActivity extends BaseActivity implements Clock.Callback, Custo
         mBinding.control.action.audio.setOnClickListener(this::onTrack);
         mBinding.control.action.video.setOnClickListener(this::onTrack);
         mBinding.control.action.loop.setOnClickListener(view -> onLoop());
+        mBinding.control.action.citemStart.setOnClickListener(view -> onCItemStart());
+        mBinding.control.action.citemEnd.setOnClickListener(view -> onCItemEnd());
+        mBinding.control.action.citemSave.setOnClickListener(view -> onCItemSave());
         mBinding.control.action.scale.setOnClickListener(view -> onScale());
         mBinding.control.action.speed.setOnClickListener(view -> onSpeed());
         mBinding.control.action.reset.setOnClickListener(view -> onReset());
@@ -516,6 +523,7 @@ public class VideoActivity extends BaseActivity implements Clock.Callback, Custo
     }
 
     private void getDetail(Vod item) {
+        resetCItem();
         getIntent().putExtra("key", item.getSiteKey());
         getIntent().putExtra("pic", item.getVodPic());
         getIntent().putExtra("id", item.getVodId());
@@ -670,6 +678,7 @@ public class VideoActivity extends BaseActivity implements Clock.Callback, Custo
 
     @Override
     public void onItemClick(Episode item) {
+        resetCItem();
         if (shouldEnterFullscreen(item)) return;
         mFlagAdapter.toggle(item);
         notifyItemChanged(mEpisodeAdapter);
@@ -1859,9 +1868,85 @@ public class VideoActivity extends BaseActivity implements Clock.Callback, Custo
         }
     }
 
+    private void onCItemStart() {
+        int generation = citemGeneration;
+        mBinding.control.citemLabel.setText("获取开始分片中...");
+        SegmentUtil.getSegment(mPlayers, new SegmentUtil.Callback() {
+            @Override
+            public void onResult(int segment) {
+                if (generation != citemGeneration) return;
+                citemStart = segment;
+                updateCItemLabel();
+            }
+
+            @Override
+            public void onError(String message) {
+                if (generation != citemGeneration) return;
+                mBinding.control.citemLabel.setText("获取分片失败: " + message);
+            }
+        });
+    }
+
+    private void onCItemEnd() {
+        int generation = citemGeneration;
+        mBinding.control.citemLabel.setText("获取结束分片中...");
+        SegmentUtil.getSegment(mPlayers, new SegmentUtil.Callback() {
+            @Override
+            public void onResult(int segment) {
+                if (generation != citemGeneration) return;
+                citemEnd = segment;
+                updateCItemLabel();
+            }
+
+            @Override
+            public void onError(String message) {
+                if (generation != citemGeneration) return;
+                mBinding.control.citemLabel.setText("获取分片失败: " + message);
+            }
+        });
+    }
+
+    private void onCItemSave() {
+        String id = getId();
+        if (id.isEmpty()) {
+            mBinding.control.citemLabel.setText("保存失败: vod_id 为空");
+            return;
+        }
+        boolean onlyId = citemStart < 0 && citemEnd < 0;
+        String line = onlyId ? "\"" + id + "\"," : "\"" + id + "\": CItem(" + (citemStart < 0 ? 1 : citemStart) + ", " + (citemEnd < 0 ? 0 : citemEnd) + "),";
+        String fileName = onlyId ? "VodId.txt" : "CItem.txt";
+        App.execute(() -> {
+            try {
+                String path = SegmentUtil.save(fileName, line);
+                App.post(() -> {
+                    citemStart = -1;
+                    citemEnd = -1;
+                    mBinding.control.citemLabel.setText("已保存 " + line + " → " + path);
+                });
+            } catch (Exception e) {
+                App.post(() -> mBinding.control.citemLabel.setText("保存失败: " + e.getMessage()));
+            }
+        });
+    }
+
+    private void updateCItemLabel() {
+        String start = citemStart >= 0 ? String.valueOf(citemStart) : citemEnd >= 0 ? "1" : "-";
+        String end = citemEnd >= 0 ? String.valueOf(citemEnd) : citemStart >= 0 ? "0" : "-";
+        mBinding.control.citemLabel.setText("开始:" + start + " 结束:" + end);
+    }
+
+    private void resetCItem() {
+        citemStart = -1;
+        citemEnd = -1;
+        citemGeneration++;
+        SegmentUtil.clearCache();
+        if (mBinding != null && mBinding.control != null) mBinding.control.citemLabel.setText(R.string.citem_status);
+    }
+
     @Override
     protected void onDestroy() {
         super.onDestroy();
+        resetCItem();
         stopSearch();
         mClock.release();
         mPlayers.release();

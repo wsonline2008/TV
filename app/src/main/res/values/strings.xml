@@ -35,6 +35,10 @@
     <string name="play_prev">Prev</string>
     <string name="play_episodes">Episodes</string>
     <string name="play_loop">Loop</string>
+    <string name="citem_start">Start</string>
+    <string name="citem_end">End</string>
+    <string name="citem_save">Save</string>
+    <string name="citem_status">Start:- End:-</string>
     <string name="play_timer">Timer</string>
     <string name="play_time">Time</string>
     <string name="play_netspeed">Net Speed</string>

@@ -258,6 +258,17 @@
 
         </LinearLayout>
 
+        <TextView
+            android:id="@+id/citemLabel"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:paddingStart="16dp"
+            android:paddingEnd="16dp"
+            android:singleLine="true"
+            android:text="@string/citem_status"
+            android:textColor="@color/white"
+            android:textSize="13sp" />
+
         <include
             android:id="@+id/action"
             layout="@layout/view_control_vod_action"
