@@ -234,63 +234,14 @@
                 android:background="@drawable/selector_text"
                 android:focusable="true"
                 android:focusableInTouchMode="true"
+                android:nextFocusRight="@id/next"
                 android:nextFocusDown="@id/timeBar"
                 android:text="@string/play_loop"
                 android:textColor="@color/text"
                 android:textSize="14sp" />
 
-            <TextView
-                android:id="@+id/citemStart"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginStart="12dp"
-                android:background="@drawable/selector_text"
-                android:focusable="true"
-                android:focusableInTouchMode="true"
-                android:nextFocusDown="@id/timeBar"
-                android:text="@string/citem_start"
-                android:textColor="@color/white"
-                android:textSize="14sp" />
-
-            <TextView
-                android:id="@+id/citemEnd"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginStart="12dp"
-                android:background="@drawable/selector_text"
-                android:focusable="true"
-                android:focusableInTouchMode="true"
-                android:nextFocusDown="@id/timeBar"
-                android:text="@string/citem_end"
-                android:textColor="@color/white"
-                android:textSize="14sp" />
-
-            <TextView
-                android:id="@+id/citemSave"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginStart="12dp"
-                android:background="@drawable/selector_text"
-                android:focusable="true"
-                android:focusableInTouchMode="true"
-                android:nextFocusRight="@id/next"
-                android:nextFocusDown="@id/timeBar"
-                android:text="@string/citem_save"
-                android:textColor="@color/white"
-                android:textSize="14sp" />
-
         </LinearLayout>
     </HorizontalScrollView>
-
-    <TextView
-        android:id="@+id/citemLabel"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="6dp"
-        android:singleLine="true"
-        android:text="@string/citem_status"
-        android:textColor="@color/white"
-        android:textSize="13sp" />
 
     <com.fongmi.android.tv.ui.custom.CustomSeekView
         android:id="@+id/seek"

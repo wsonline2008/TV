@@ -89,20 +89,5 @@
             style="@style/Control.Action"
             android:text="@string/detail_episode" />
 
-        <TextView
-            android:id="@+id/citemStart"
-            style="@style/Control.Action"
-            android:text="@string/citem_start" />
-
-        <TextView
-            android:id="@+id/citemEnd"
-            style="@style/Control.Action"
-            android:text="@string/citem_end" />
-
-        <TextView
-            android:id="@+id/citemSave"
-            style="@style/Control.Action"
-            android:text="@string/citem_save" />
-
     </LinearLayout>
 </HorizontalScrollView>

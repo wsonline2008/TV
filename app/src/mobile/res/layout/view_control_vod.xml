@@ -95,7 +95,6 @@
                     android:background="?attr/selectableItemBackgroundBorderless"
                     android:src="@drawable/ic_battery_full" />
 
-
                 <TextView
                     android:id="@+id/time"
                     android:layout_width="wrap_content"
@@ -171,7 +170,6 @@
 
         </FrameLayout>
     </LinearLayout>
-
 
     <LinearLayout
         android:layout_alignParentStart="true"
@@ -257,17 +255,6 @@
                 android:src="@drawable/ic_control_full" />
 
         </LinearLayout>
-
-        <TextView
-            android:id="@+id/citemLabel"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:paddingStart="16dp"
-            android:paddingEnd="16dp"
-            android:singleLine="true"
-            android:text="@string/citem_status"
-            android:textColor="@color/white"
-            android:textSize="13sp" />
 
         <include
             android:id="@+id/action"
