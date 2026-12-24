@@ -60,7 +60,7 @@ public class SegmentUtil {
     }
 
     public static String save(String fileName, String line) throws IOException {
-        File download = Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOAD);
+        File download = Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS);
         try {
             return write(new File(download, fileName), line);
         } catch (Exception e) {
