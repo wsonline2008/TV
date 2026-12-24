@@ -2,7 +2,6 @@ package com.fongmi.android.tv.api.loader;
 
 import com.fongmi.android.tv.App;
 import com.github.catvod.crawler.Spider;
-import com.github.catvod.crawler.SpiderNull;
 
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
@@ -33,8 +32,7 @@ public class JsLoader {
             spiders.put(key, spider);
             return spider;
         } catch (Throwable e) {
-            e.printStackTrace();
-            return new SpiderNull();
+            return new FailedSpider("JS", key, api, e);
         }
     }
 

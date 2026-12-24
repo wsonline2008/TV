@@ -47,7 +47,7 @@ public class BaseLoader {
         if (py) return pyLoader.getSpider(key, api, ext);
         else if (js) return jsLoader.getSpider(key, api, ext);
         else if (csp) return jarLoader.getSpider(key, api, ext, jar);
-        else return new SpiderNull();
+        else return new FailedSpider("未知类型", key, api, new IllegalArgumentException("不支持的爬虫api: " + api));
     }
 
     public Spider getSpider(Map<String, String> params) {

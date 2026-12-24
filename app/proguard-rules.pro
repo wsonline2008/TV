@@ -100,3 +100,19 @@
 -dontwarn com.tencent.smtt.**
 -keep class com.tencent.smtt.** { *; }
 -keep class com.tencent.tbs.** { *; }
+
+# Pyramid / Chaquopy (loaded by reflection from PyLoader)
+-keep class com.undcover.freedom.pyramid.** { *; }
+-keep class com.chaquo.python.** { *; }
+-dontwarn com.chaquo.python.**
+
+# Jar spiders are external dex; they reference catvod/app classes by name.
+# Keep the whole catvod surface and app beans/exceptions they may touch.
+-keep class com.github.catvod.** { *; }
+-keep class com.fongmi.android.tv.exception.** { *; }
+
+# EventBus subscribers
+-keepattributes *Annotation*
+-keepclassmembers class * {
+    @org.greenrobot.eventbus.Subscribe <methods>;
+}

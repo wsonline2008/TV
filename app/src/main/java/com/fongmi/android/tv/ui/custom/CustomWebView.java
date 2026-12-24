@@ -23,6 +23,7 @@ import com.tencent.smtt.sdk.WebViewClient;
 import androidx.annotation.NonNull;
 
 import com.fongmi.android.tv.App;
+import com.fongmi.android.tv.BuildConfig;
 import com.fongmi.android.tv.Constant;
 import com.fongmi.android.tv.R;
 import com.fongmi.android.tv.Setting;
@@ -67,7 +68,8 @@ public class CustomWebView extends WebView implements DialogInterface.OnDismissL
     }
 
     private static void initTbs() {
-        if (Setting.getParseWebView() == 0) QbSdk.forceSysWebView();
+        // Mobile builds do not bundle the X5 core; always sniff with system WebView.
+        if (BuildConfig.FLAVOR.startsWith("mobile") || Setting.getParseWebView() == 0) QbSdk.forceSysWebView();
         else QbSdk.unForceSysWebView();
     }
 

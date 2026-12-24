@@ -20,6 +20,7 @@ import com.fongmi.android.tv.bean.Url;
 import com.fongmi.android.tv.bean.Vod;
 import com.fongmi.android.tv.exception.ExtractException;
 import com.fongmi.android.tv.player.Source;
+import com.fongmi.android.tv.utils.FileLog;
 import com.fongmi.android.tv.utils.Notify;
 import com.fongmi.android.tv.utils.ResUtil;
 import com.fongmi.android.tv.utils.Sniffer;
@@ -309,7 +310,7 @@ public class SiteViewModel extends ViewModel {
                     Notify.showError(e);
                     result.postValue(Result.empty());
                 }
-                e.printStackTrace();
+                FileLog.error("SiteViewModel", "spider call failed", e);
             }
         });
     }

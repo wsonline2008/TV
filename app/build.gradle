@@ -2,6 +2,25 @@ plugins {
     id 'com.android.application'
 }
 
+
+// Release signing: credentials come from local.properties (git-ignored) or
+// environment variables, never from the repository. Keys:
+//   keystore.path / OKVOD_KEYSTORE_PATH
+//   keystore.password / OKVOD_KEYSTORE_PASSWORD
+//   key.alias / OKVOD_KEY_ALIAS
+//   key.password / OKVOD_KEY_PASSWORD
+def localProps = new Properties()
+def localPropsFile = rootProject.file('local.properties')
+if (localPropsFile.exists()) localPropsFile.withInputStream { localProps.load(it) }
+def signingValue = { String prop, String env ->
+    localProps.getProperty(prop) ?: System.getenv(env)
+}
+def releaseKeystorePath = signingValue('keystore.path', 'OKVOD_KEYSTORE_PATH')
+def releaseKeystoreFile = releaseKeystorePath ? rootProject.file(releaseKeystorePath) : null
+def hasReleaseSigning = releaseKeystoreFile != null && releaseKeystoreFile.exists() &&
+        signingValue('keystore.password', 'OKVOD_KEYSTORE_PASSWORD') &&
+        signingValue('key.alias', 'OKVOD_KEY_ALIAS')
+
 android {
     namespace 'com.fongmi.android.tv'
 
@@ -54,11 +73,23 @@ android {
         viewBinding true
     }
 
+    signingConfigs {
+        release {
+            if (hasReleaseSigning) {
+                storeFile releaseKeystoreFile
+                storePassword signingValue('keystore.password', 'OKVOD_KEYSTORE_PASSWORD')
+                keyAlias signingValue('key.alias', 'OKVOD_KEY_ALIAS')
+                keyPassword signingValue('key.password', 'OKVOD_KEY_PASSWORD') ?: signingValue('keystore.password', 'OKVOD_KEYSTORE_PASSWORD')
+            }
+        }
+    }
+
     buildTypes {
         release {
             minifyEnabled true
             shrinkResources true
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+            if (hasReleaseSigning) signingConfig signingConfigs.release
         }
     }
 
@@ -78,7 +109,7 @@ android {
     }
 
     android.applicationVariants.all { variant ->
-        if (variant.buildType.name == 'release' && variant.productFlavors[0].name == 'mobile') {
+        if (variant.productFlavors[0].name == 'mobile') {
             variant.mergeAssets.doLast {
                 delete(fileTree(dir: variant.mergeAssets.outputDir, includes: ['x5.tbs.apk']))
             }
@@ -148,6 +179,7 @@ dependencies {
     implementation(ext: 'aar', name: 'dlna-core-release', group: 'fongmi', version: 'release')
     implementation(ext: 'aar', name: 'dlna-dmc-release', group: 'fongmi', version: 'release')
     implementation(ext: 'aar', name: 'dlna-dmr-release', group: 'fongmi', version: 'release')
+    pythonImplementation project(':pyramid')
     leanbackImplementation 'androidx.leanback:leanback:1.2.0-alpha04'
     leanbackImplementation 'com.github.hedzr:android-file-chooser:v1.2.0-final'
     leanbackImplementation 'com.github.JessYanCoding:AndroidAutoSize:1.2.1'

@@ -4,9 +4,9 @@ import android.content.Context;
 
 import com.fongmi.android.tv.App;
 import com.fongmi.android.tv.api.Decoder;
+import com.fongmi.android.tv.utils.FileLog;
 import com.fongmi.android.tv.utils.UrlUtil;
 import com.github.catvod.crawler.Spider;
-import com.github.catvod.crawler.SpiderNull;
 import com.github.catvod.net.OkHttp;
 import com.github.catvod.utils.Path;
 import com.github.catvod.utils.Util;
@@ -58,7 +58,7 @@ public class JarLoader {
             Method method = clz.getMethod("init", Context.class);
             method.invoke(clz, App.get());
         } catch (Throwable e) {
-            e.printStackTrace();
+            FileLog.error("JarLoader", "jar Init.init failed: " + key, e);
         }
     }
 
@@ -68,7 +68,7 @@ public class JarLoader {
             Method method = clz.getMethod("proxy", Map.class);
             methods.put(key, method);
         } catch (Throwable e) {
-            e.printStackTrace();
+            FileLog.error("JarLoader", "jar Proxy load failed: " + key, e);
         }
     }
 
@@ -111,8 +111,7 @@ public class JarLoader {
             spiders.put(spKey, spider);
             return spider;
         } catch (Throwable e) {
-            e.printStackTrace();
-            return new SpiderNull();
+            return new FailedSpider("Jar", key, api, e);
         }
     }
 

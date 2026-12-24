@@ -6,3 +6,5 @@ lib-*.aar
 /media*
 /Release
 /local.properties
+*.keystore
+keystore-info.txt
