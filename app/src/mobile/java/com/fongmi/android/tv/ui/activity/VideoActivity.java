@@ -190,7 +190,11 @@ public class VideoActivity extends BaseActivity implements Clock.Callback, Custo
     }
 
     public static void collect(Activity activity, String key, String id, String name, String pic) {
-        start(activity, key, id, name, pic, null, true);
+        collect(activity, key, id, name, pic, null);
+    }
+
+    public static void collect(Activity activity, String key, String id, String name, String pic, String groupId) {
+        start(activity, key, id, name, pic, null, true, false, groupId);
     }
 
     public static void download(Activity activity, String id, String name, String pic) {
@@ -214,7 +218,12 @@ public class VideoActivity extends BaseActivity implements Clock.Callback, Custo
     }
 
     public static void start(Activity activity, String key, String id, String name, String pic, String mark, boolean collect, boolean download) {
+        start(activity, key, id, name, pic, mark, collect, download, null);
+    }
+
+    public static void start(Activity activity, String key, String id, String name, String pic, String mark, boolean collect, boolean download, String groupId) {
         Intent intent = new Intent(activity, VideoActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+        intent.putExtra("group_id", groupId);
         intent.putExtra("download", download);
         intent.putExtra("collect", collect);
         intent.putExtra("mark", mark);
@@ -243,6 +252,10 @@ public class VideoActivity extends BaseActivity implements Clock.Callback, Custo
 
     private String getId() {
         return Objects.toString(getIntent().getStringExtra("id"), "");
+    }
+
+    private String getGroupId() {
+        return Objects.toString(getIntent().getStringExtra("group_id"), "");
     }
 
     private String getHistoryKey() {
@@ -527,6 +540,7 @@ public class VideoActivity extends BaseActivity implements Clock.Callback, Custo
         getIntent().putExtra("key", item.getSiteKey());
         getIntent().putExtra("pic", item.getVodPic());
         getIntent().putExtra("id", item.getVodId());
+        if (!item.getGroupId().isEmpty()) getIntent().putExtra("group_id", item.getGroupId());
         mBinding.swipeLayout.setRefreshing(true);
         mBinding.swipeLayout.setEnabled(false);
         mBinding.scroll.scrollTo(0, 0);
@@ -563,6 +577,7 @@ public class VideoActivity extends BaseActivity implements Clock.Callback, Custo
     }
 
     private void setDetail(Vod item) {
+        if (!item.getGroupId().isEmpty()) getIntent().putExtra("group_id", item.getGroupId());
         mBinding.progressLayout.showContent();
         if (isFromDownload()) item.setVodName("");
         if (isFromDownload()) item.setVodPic("");
@@ -1907,9 +1922,9 @@ public class VideoActivity extends BaseActivity implements Clock.Callback, Custo
     }
 
     private void onCItemSave() {
-        String id = getId();
+        String id = getGroupId().isEmpty() ? getId() : getGroupId();
         if (id.isEmpty()) {
-            mBinding.citemLabel.setText("保存失败: vod_id 为空");
+            mBinding.citemLabel.setText("保存失败: group_id 为空");
             return;
         }
         boolean onlyId = citemStart < 0 && citemEnd < 0;

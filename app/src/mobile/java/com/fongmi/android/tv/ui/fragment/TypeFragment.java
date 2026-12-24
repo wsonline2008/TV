@@ -236,7 +236,7 @@ public class TypeFragment extends BaseFragment implements CustomScroller.Callbac
         } else {
             if (isIndexs()) CollectActivity.start(getActivity(), item.getVodName());
             else if (item.isManga()) DetailActivity.start(getActivity(), getKey(), item.getVodId(), item.getVodName(), item.getVodPic());
-            else VideoActivity.start(getActivity(), getKey(), item.getVodId(), item.getVodName(), item.getVodPic(), isFolder() ? item.getVodName() : null, false);
+            else VideoActivity.start(getActivity(), getKey(), item.getVodId(), item.getVodName(), item.getVodPic(), isFolder() ? item.getVodName() : null, false, false, item.getGroupId());
         }
     }
 

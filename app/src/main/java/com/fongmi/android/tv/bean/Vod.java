@@ -8,6 +8,8 @@ import android.view.View;
 import com.fongmi.android.tv.App;
 import com.fongmi.android.tv.utils.Sniffer;
 import com.github.catvod.utils.Trans;
+import com.google.gson.JsonElement;
+import com.google.gson.JsonPrimitive;
 import com.google.gson.annotations.SerializedName;
 import com.google.gson.reflect.TypeToken;
 
@@ -64,6 +66,10 @@ public class Vod implements Parcelable {
     @SerializedName("vod_content")
     private String vodContent;
 
+    // group_id 可能是数字或字符串，用 JsonElement 兼容两种类型
+    @SerializedName("group_id")
+    private JsonElement groupId;
+
     @SerializedName("vod_play_from")
     private String vodPlayFrom;
 
@@ -112,6 +118,15 @@ public class Vod implements Parcelable {
 
     public void setVodId(String vodId) {
         this.vodId = vodId;
+    }
+
+    public String getGroupId() {
+        if (groupId == null || groupId.isJsonNull() || !groupId.isJsonPrimitive()) return "";
+        return groupId.getAsString().trim();
+    }
+
+    public void setGroupId(String groupId) {
+        this.groupId = groupId == null ? null : new JsonPrimitive(groupId);
     }
 
     public String getVodName() {
@@ -315,6 +330,7 @@ public class Vod implements Parcelable {
         dest.writeString(this.vodPlayUrl);
         dest.writeString(this.vodTag);
         dest.writeString(this.action);
+        dest.writeString(getGroupId());
         dest.writeInt(this.land);
         dest.writeInt(this.circle);
         dest.writeFloat(this.ratio);
@@ -339,6 +355,7 @@ public class Vod implements Parcelable {
         this.vodPlayUrl = in.readString();
         this.vodTag = in.readString();
         this.action = in.readString();
+        setGroupId(in.readString());
         this.land = in.readInt();
         this.circle = in.readInt();
         this.ratio = in.readFloat();
