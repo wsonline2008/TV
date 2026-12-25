@@ -153,6 +153,8 @@ public class VideoActivity extends BaseActivity implements Clock.Callback, Custo
     private Players mPlayers;
     private int citemStart = -1;
     private int citemEnd = -1;
+    private int citemStart2 = -1;
+    private int citemEnd2 = -1;
     private int citemGeneration;
     private boolean foreground;
     private boolean fullscreen;
@@ -401,8 +403,10 @@ public class VideoActivity extends BaseActivity implements Clock.Callback, Custo
         mBinding.control.action.audio.setOnClickListener(this::onTrack);
         mBinding.control.action.video.setOnClickListener(this::onTrack);
         mBinding.control.action.loop.setOnClickListener(view -> onLoop());
-        mBinding.citemStart.setOnClickListener(view -> onCItemStart());
-        mBinding.citemEnd.setOnClickListener(view -> onCItemEnd());
+        mBinding.citemStart.setOnClickListener(view -> onCItemMark(1));
+        mBinding.citemEnd.setOnClickListener(view -> onCItemMark(2));
+        mBinding.citemStart2.setOnClickListener(view -> onCItemMark(3));
+        mBinding.citemEnd2.setOnClickListener(view -> onCItemMark(4));
         mBinding.citemSave.setOnClickListener(view -> onCItemSave());
         mBinding.control.action.scale.setOnClickListener(view -> onScale());
         mBinding.control.action.speed.setOnClickListener(view -> onSpeed());
@@ -1883,33 +1887,18 @@ public class VideoActivity extends BaseActivity implements Clock.Callback, Custo
         }
     }
 
-    private void onCItemStart() {
+    private void onCItemMark(int which) {
         int generation = citemGeneration;
-        mBinding.citemLabel.setText("获取开始分片中...");
+        String[] names = {"开始1", "结束1", "开始2", "结束2"};
+        mBinding.citemLabel.setText("获取" + names[which - 1] + "分片中...");
         SegmentUtil.getSegment(mPlayers, new SegmentUtil.Callback() {
             @Override
             public void onResult(int segment) {
                 if (generation != citemGeneration) return;
-                citemStart = segment;
-                updateCItemLabel();
-            }
-
-            @Override
-            public void onError(String message) {
-                if (generation != citemGeneration) return;
-                mBinding.citemLabel.setText("获取分片失败: " + message);
-            }
-        });
-    }
-
-    private void onCItemEnd() {
-        int generation = citemGeneration;
-        mBinding.citemLabel.setText("获取结束分片中...");
-        SegmentUtil.getSegment(mPlayers, new SegmentUtil.Callback() {
-            @Override
-            public void onResult(int segment) {
-                if (generation != citemGeneration) return;
-                citemEnd = segment;
+                if (which == 1) citemStart = segment;
+                else if (which == 2) citemEnd = segment;
+                else if (which == 3) citemStart2 = segment;
+                else citemEnd2 = segment;
                 updateCItemLabel();
             }
 
@@ -1927,8 +1916,13 @@ public class VideoActivity extends BaseActivity implements Clock.Callback, Custo
             mBinding.citemLabel.setText("保存失败: group_id 为空");
             return;
         }
-        boolean onlyId = citemStart < 0 && citemEnd < 0;
-        String line = onlyId ? "\"" + id + "\"," : "\"" + id + "\": CItem(" + (citemStart < 0 ? 1 : citemStart) + ", " + (citemEnd < 0 ? 0 : citemEnd) + "),";
+        boolean onlyId = citemStart < 0 && citemEnd < 0 && citemStart2 < 0 && citemEnd2 < 0;
+        // 第一对完全没按（只按了第二对）时开始1/结束1 存 0,0，不伪造分片；只按结束1 时开始1 默认 1
+        int start1 = citemStart >= 0 ? citemStart : citemEnd >= 0 ? 1 : 0;
+        int end1 = citemEnd >= 0 ? citemEnd : 0;
+        int start2 = citemStart2 >= 0 ? citemStart2 : 0;
+        int end2 = citemEnd2 >= 0 ? citemEnd2 : 0;
+        String line = onlyId ? "    \"" + id + "\"," : "    \"" + id + "\": CItem(" + start1 + ", " + end1 + ", " + start2 + ", " + end2 + "),";
         String fileName = onlyId ? "VodId.txt" : "CItem.txt";
         App.execute(() -> {
             try {
@@ -1936,7 +1930,9 @@ public class VideoActivity extends BaseActivity implements Clock.Callback, Custo
                 App.post(() -> {
                     citemStart = -1;
                     citemEnd = -1;
-                    mBinding.citemLabel.setText("已保存 " + line + " → " + path);
+                    citemStart2 = -1;
+                    citemEnd2 = -1;
+                    mBinding.citemLabel.setText("已保存 " + line.trim() + " → " + path);
                 });
             } catch (Exception e) {
                 App.post(() -> mBinding.citemLabel.setText("保存失败: " + e.getMessage()));
@@ -1945,14 +1941,19 @@ public class VideoActivity extends BaseActivity implements Clock.Callback, Custo
     }
 
     private void updateCItemLabel() {
-        String start = citemStart >= 0 ? String.valueOf(citemStart) : citemEnd >= 0 ? "1" : "-";
-        String end = citemEnd >= 0 ? String.valueOf(citemEnd) : citemStart >= 0 ? "0" : "-";
-        mBinding.citemLabel.setText("开始:" + start + " 结束:" + end);
+        boolean any = citemStart >= 0 || citemEnd >= 0 || citemStart2 >= 0 || citemEnd2 >= 0;
+        String start1 = citemStart >= 0 ? String.valueOf(citemStart) : citemEnd >= 0 ? "1" : any ? "0" : "-";
+        String end1 = citemEnd >= 0 ? String.valueOf(citemEnd) : any ? "0" : "-";
+        String start2 = citemStart2 >= 0 ? String.valueOf(citemStart2) : any ? "0" : "-";
+        String end2 = citemEnd2 >= 0 ? String.valueOf(citemEnd2) : any ? "0" : "-";
+        mBinding.citemLabel.setText("开始1:" + start1 + " 结束1:" + end1 + " 开始2:" + start2 + " 结束2:" + end2);
     }
 
     private void resetCItem() {
         citemStart = -1;
         citemEnd = -1;
+        citemStart2 = -1;
+        citemEnd2 = -1;
         citemGeneration++;
         SegmentUtil.clearCache();
         if (mBinding != null) mBinding.citemLabel.setText(R.string.citem_status);

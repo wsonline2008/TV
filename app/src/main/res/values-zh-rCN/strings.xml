@@ -35,10 +35,12 @@
     <string name="play_prev">上集</string>
     <string name="play_episodes">选集</string>
     <string name="play_loop">循环</string>
-    <string name="citem_start">开始</string>
-    <string name="citem_end">结束</string>
+    <string name="citem_start">开始1</string>
+    <string name="citem_end">结束1</string>
+    <string name="citem_start2">开始2</string>
+    <string name="citem_end2">结束2</string>
     <string name="citem_save">保存</string>
-    <string name="citem_status">开始:- 结束:-</string>
+    <string name="citem_status">开始1:- 结束1:- 开始2:- 结束2:-</string>
     <string name="play_timer">定时</string>
     <string name="play_time">时间</string>
     <string name="play_netspeed">网速</string>
