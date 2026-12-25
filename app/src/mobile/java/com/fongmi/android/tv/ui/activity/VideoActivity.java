@@ -544,7 +544,8 @@ public class VideoActivity extends BaseActivity implements Clock.Callback, Custo
         getIntent().putExtra("key", item.getSiteKey());
         getIntent().putExtra("pic", item.getVodPic());
         getIntent().putExtra("id", item.getVodId());
-        if (!item.getGroupId().isEmpty()) getIntent().putExtra("group_id", item.getGroupId());
+        // 切换到相关推荐时无条件覆盖，避免沿用上一个视频的 group_id 存错 key
+        getIntent().putExtra("group_id", item.getGroupId());
         mBinding.swipeLayout.setRefreshing(true);
         mBinding.swipeLayout.setEnabled(false);
         mBinding.scroll.scrollTo(0, 0);

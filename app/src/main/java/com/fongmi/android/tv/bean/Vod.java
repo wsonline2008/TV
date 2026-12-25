@@ -122,7 +122,8 @@ public class Vod implements Parcelable {
 
     public String getGroupId() {
         if (groupId == null || groupId.isJsonNull() || !groupId.isJsonPrimitive()) return "";
-        return groupId.getAsString().trim();
+        String value = groupId.getAsString().trim();
+        return "0".equals(value) || "null".equalsIgnoreCase(value) ? "" : value;
     }
 
     public void setGroupId(String groupId) {
