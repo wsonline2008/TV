@@ -120,7 +120,8 @@ public class SegmentUtil {
     private static Playlist fetch(String url, Map<String, String> headers) throws Exception {
         String current = url;
         for (int i = 0; i < 3; i++) {
-            String text = OkHttp.string(current, headers);
+            // Headers.of(null) 会抛 NPE 被 OkHttp.string 吞掉返回空串，时长探测传 null 时必须走无 headers 重载
+            String text = headers == null ? OkHttp.string(current) : OkHttp.string(current, headers);
             if (TextUtils.isEmpty(text)) throw new Exception("拉取 m3u8 失败");
             if (!text.contains("#EXTM3U")) throw new Exception("不是 m3u8");
             if (text.contains("#EXT-X-STREAM-INF")) {
