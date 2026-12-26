@@ -7,6 +7,7 @@ import com.fongmi.android.tv.databinding.AdapterVodOneBinding;
 import com.fongmi.android.tv.ui.adapter.VodAdapter;
 import com.fongmi.android.tv.ui.base.BaseVodHolder;
 import com.fongmi.android.tv.utils.ImgUtil;
+import com.fongmi.android.tv.utils.VodOverlay;
 
 public class VodOneHolder extends BaseVodHolder {
 
@@ -28,6 +29,7 @@ public class VodOneHolder extends BaseVodHolder {
         binding.remark.setVisibility(item.getRemarkVisible());
         binding.getRoot().setOnClickListener(v -> listener.onItemClick(item));
         binding.getRoot().setOnLongClickListener(v -> listener.onLongClick(item));
+        VodOverlay.bind(binding.duration, binding.className, item);
         ImgUtil.rect(item.getVodName(), item.getVodPic(), binding.image);
     }
 }

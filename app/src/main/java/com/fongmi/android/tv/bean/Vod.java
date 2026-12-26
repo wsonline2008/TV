@@ -70,6 +70,9 @@ public class Vod implements Parcelable {
     @SerializedName("group_id")
     private JsonElement groupId;
 
+    @SerializedName(value = "class_name", alternate = {"vod_class"})
+    private String className;
+
     @SerializedName("vod_play_from")
     private String vodPlayFrom;
 
@@ -172,6 +175,14 @@ public class Vod implements Parcelable {
 
     public String getVodContent() {
         return TextUtils.isEmpty(vodContent) ? "" : vodContent.trim().replace("\n", "<br>");
+    }
+
+    public String getClassName() {
+        return TextUtils.isEmpty(className) ? "" : className.trim();
+    }
+
+    public void setClassName(String className) {
+        this.className = className;
     }
 
     public String getVodPlayFrom() {
@@ -281,6 +292,7 @@ public class Vod implements Parcelable {
         this.vodName = Trans.s2t(vodName);
         this.vodArea = Trans.s2t(vodArea);
         this.typeName = Trans.s2t(typeName);
+        this.className = Trans.s2t(className);
         this.vodRemarks = Trans.s2t(vodRemarks);
         if (vodActor != null) this.vodActor = Sniffer.CLICKER.matcher(vodActor).find() ? vodActor : Trans.s2t(vodActor);
         if (vodContent != null) this.vodContent = Sniffer.CLICKER.matcher(vodContent).find() ? vodContent : Trans.s2t(vodContent);
@@ -332,6 +344,7 @@ public class Vod implements Parcelable {
         dest.writeString(this.vodTag);
         dest.writeString(this.action);
         dest.writeString(getGroupId());
+        dest.writeString(this.className);
         dest.writeInt(this.land);
         dest.writeInt(this.circle);
         dest.writeFloat(this.ratio);
@@ -357,6 +370,7 @@ public class Vod implements Parcelable {
         this.vodTag = in.readString();
         this.action = in.readString();
         setGroupId(in.readString());
+        this.className = in.readString();
         this.land = in.readInt();
         this.circle = in.readInt();
         this.ratio = in.readFloat();

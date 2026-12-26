@@ -53,6 +53,12 @@ public class SegmentUtil {
         });
     }
 
+    // 探测 m3u8 总时长（毫秒），供列表时长标签使用；失败抛异常由调用方处理
+    public static long fetchDurationMs(String url) throws Exception {
+        Playlist playlist = fetch(url, null);
+        return playlist.ends.length == 0 ? 0 : playlist.ends[playlist.ends.length - 1];
+    }
+
     public static synchronized void clearCache() {
         cacheUrl = null;
         cacheEnds = null;
