@@ -1,6 +1,7 @@
 package com.fongmi.android.tv.utils;
 
 import android.graphics.Bitmap;
+import android.graphics.BitmapFactory;
 import android.graphics.drawable.Drawable;
 import android.text.TextUtils;
 import android.view.View;
@@ -25,6 +26,17 @@ import com.github.catvod.utils.Json;
 import com.google.common.net.HttpHeaders;
 
 import java.util.Map;
+import java.util.Collections;
+import java.util.WeakHashMap;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+
+import javax.crypto.Cipher;
+import javax.crypto.spec.SecretKeySpec;
+
+import okhttp3.OkHttpClient;
+import okhttp3.Request;
+import okhttp3.Response;
 
 import jahirfiquitiva.libs.textdrawable.TextDrawable;
 
@@ -53,6 +65,7 @@ public class ImgUtil {
 
     public static void load(String text, String url, ImageView view, ImageView.ScaleType scaleType, boolean rect) {
         view.setScaleType(scaleType);
+        if (isBnc(url)) { loadBnc(url, view); return; }
         if (!TextUtils.isEmpty(url)) Glide.with(App.get()).asBitmap().load(getUrl(url)).placeholder(R.drawable.ic_img_loading).skipMemoryCache(true).dontAnimate().sizeMultiplier(Setting.getThumbnail()).signature(getSignature(url)).listener(getListener(view, scaleType)).into(view);
         else if (text.length() > 0) view.setImageDrawable(getTextDrawable(text.substring(0, 1), rect));
         else view.setImageResource(R.drawable.ic_img_error);
@@ -60,6 +73,7 @@ public class ImgUtil {
 
     public static void loadVod(String text, String url, ImageView view) {
         view.setScaleType(ImageView.ScaleType.CENTER);
+        if (isBnc(url)) { loadBnc(url, view); return; }
         if (!TextUtils.isEmpty(url)) Glide.with(App.get()).asBitmap().load(getUrl(url)).placeholder(R.drawable.ic_img_loading).listener(getListener(view)).into(view);
         else if (text.length() > 0) view.setImageDrawable(getTextDrawable(text.substring(0, 1), true));
         else view.setImageResource(R.drawable.ic_img_error);
@@ -114,5 +128,45 @@ public class ImgUtil {
                 return false;
             }
         };
+    }
+
+    // .bnc 加密封面（KISSAV/禁漫等站）：AES-128-ECB，密钥为网页端公开的固定值
+    private static final ExecutorService BNC_EXECUTOR = Executors.newFixedThreadPool(4);
+    private static final OkHttpClient BNC_CLIENT = new OkHttpClient();
+    private static final android.util.LruCache<String, Bitmap> BNC_CACHE = new android.util.LruCache<>(64);
+    private static final Map<ImageView, String> BNC_VIEWS = Collections.synchronizedMap(new WeakHashMap<>());
+
+    private static boolean isBnc(String url) {
+        return url != null && url.contains(".bnc");
+    }
+
+    private static void loadBnc(String url, ImageView view) {
+        BNC_VIEWS.put(view, url);
+        Bitmap cached = BNC_CACHE.get(url);
+        if (cached != null) {
+            view.setImageBitmap(cached);
+            view.setScaleType(ImageView.ScaleType.CENTER_CROP);
+            return;
+        }
+        view.setImageResource(R.drawable.ic_img_loading);
+        BNC_EXECUTOR.execute(() -> {
+            try (Response response = BNC_CLIENT.newCall(new Request.Builder().url(url).build()).execute()) {
+                if (!response.isSuccessful() || response.body() == null) return;
+                byte[] cipher = response.body().bytes();
+                Cipher aes = Cipher.getInstance("AES/ECB/PKCS5Padding");
+                aes.init(Cipher.DECRYPT_MODE, new SecretKeySpec("525202f9149e061d".getBytes("UTF-8"), "AES"));
+                byte[] plain = aes.doFinal(cipher);
+                Bitmap bitmap = BitmapFactory.decodeByteArray(plain, 0, plain.length);
+                if (bitmap == null) return;
+                BNC_CACHE.put(url, bitmap);
+                view.post(() -> {
+                    if (url.equals(BNC_VIEWS.get(view))) {
+                        view.setImageBitmap(bitmap);
+                        view.setScaleType(ImageView.ScaleType.CENTER_CROP);
+                    }
+                });
+            } catch (Exception ignored) {
+            }
+        });
     }
 }
