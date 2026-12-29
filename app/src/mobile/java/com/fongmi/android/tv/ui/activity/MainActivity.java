@@ -191,7 +191,7 @@ public class MainActivity extends BaseActivity implements NavigationBarView.OnIt
     @Override
     public void onConfigurationChanged(@NonNull Configuration newConfig) {
         super.onConfigurationChanged(newConfig);
-        RefreshEvent.video();
+        // 不自动刷新列表，旋转/分屏只重新布局；更新靠分类页下拉刷新
     }
 
     protected boolean handleBack() {

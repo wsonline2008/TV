@@ -44,6 +44,9 @@ public class TypeFragment extends BaseFragment implements CustomScroller.Callbac
     private VodAdapter mAdapter;
     private List<Page> mPages;
     private Page mPage;
+    private final List<Vod> mItems = new ArrayList<>();
+    private Result mLastResult;
+    private int mPosition;
 
     public static TypeFragment newInstance(String key, String typeId, Style style, HashMap<String, String> extend, boolean folder) {
         Bundle args = new Bundle();
@@ -105,17 +108,29 @@ public class TypeFragment extends BaseFragment implements CustomScroller.Callbac
 
     @Override
     protected void initView() {
-        mScroller = new CustomScroller(this);
-        mPages = new ArrayList<>();
-        mExtends = getExtend();
+        if (mPages == null) mPages = new ArrayList<>();
+        if (mExtends == null) mExtends = getExtend();
         setRecyclerView();
         setViewModel();
+        // 视图重建（切后台/进播放页久了回来）时恢复已有列表和位置，不重新请求
+        if (!mItems.isEmpty()) {
+            mAdapter.addAll(new ArrayList<>(mItems));
+            mBinding.progressLayout.showContent(true, mItems.size());
+            if (mPosition > 0) scrollToPosition(mPosition);
+        }
+    }
+
+    @Override
+    public void onDestroyView() {
+        mPosition = Math.max(0, findPosition());
+        super.onDestroyView();
     }
 
     @Override
     protected void initEvent() {
         mBinding.swipeLayout.setOnRefreshListener(this);
-        mBinding.recycler.addOnScrollListener(mScroller = new CustomScroller(this));
+        if (mScroller == null) mScroller = new CustomScroller(this);
+        mBinding.recycler.addOnScrollListener(mScroller);
     }
 
     @Override
@@ -151,13 +166,24 @@ public class TypeFragment extends BaseFragment implements CustomScroller.Callbac
     }
 
     private void getVideo(String typeId, String page) {
-        if ("1".equals(page)) mAdapter.clear();
+        if ("1".equals(page)) {
+            mAdapter.clear();
+            mItems.clear();
+            mLastResult = null;
+            mPosition = 0;
+        }
         if ("1".equals(page) && !mBinding.swipeLayout.isRefreshing()) mBinding.progressLayout.showProgress();
         if (isHome() && "1".equals(page)) setAdapter(getParent().getResult());
         else mViewModel.categoryContent(getKey(), typeId, page, true, mExtends);
     }
 
     private void setAdapter(Result result) {
+        // LiveData 在视图重建时会重放上次结果，已恢复列表时跳过，避免重复添加/跳回顶部
+        if (result == mLastResult && !mItems.isEmpty()) {
+            mBinding.swipeLayout.setRefreshing(false);
+            return;
+        }
+        mLastResult = result;
         boolean first = mScroller.first();
         int size = result.getList().size();
         mBinding.progressLayout.showContent(first, size);
@@ -170,7 +196,11 @@ public class TypeFragment extends BaseFragment implements CustomScroller.Callbac
 
     private void addVideo(Result result) {
         Style style = result.getList().get(0).getStyle(getStyle());
-        if (!style.equals(mAdapter.getStyle())) setStyle(style);
+        if (!style.equals(mAdapter.getStyle())) {
+            setStyle(style);
+            if (!mItems.isEmpty()) mAdapter.addAll(new ArrayList<>(mItems));
+        }
+        mItems.addAll(result.getList());
         mAdapter.addAll(result.getList());
     }
 
