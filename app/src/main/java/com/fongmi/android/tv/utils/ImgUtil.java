@@ -32,6 +32,7 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
 import javax.crypto.Cipher;
+import javax.crypto.spec.IvParameterSpec;
 import javax.crypto.spec.SecretKeySpec;
 
 import okhttp3.OkHttpClient;
@@ -65,7 +66,7 @@ public class ImgUtil {
 
     public static void load(String text, String url, ImageView view, ImageView.ScaleType scaleType, boolean rect) {
         view.setScaleType(scaleType);
-        if (isBnc(url)) { loadBnc(url, view); return; }
+        if (isEncryptedCover(url)) { loadEncryptedCover(url, view); return; }
         if (!TextUtils.isEmpty(url)) Glide.with(App.get()).asBitmap().load(getUrl(url)).placeholder(R.drawable.ic_img_loading).skipMemoryCache(true).dontAnimate().sizeMultiplier(Setting.getThumbnail()).signature(getSignature(url)).listener(getListener(view, scaleType)).into(view);
         else if (text.length() > 0) view.setImageDrawable(getTextDrawable(text.substring(0, 1), rect));
         else view.setImageResource(R.drawable.ic_img_error);
@@ -73,7 +74,7 @@ public class ImgUtil {
 
     public static void loadVod(String text, String url, ImageView view) {
         view.setScaleType(ImageView.ScaleType.CENTER);
-        if (isBnc(url)) { loadBnc(url, view); return; }
+        if (isEncryptedCover(url)) { loadEncryptedCover(url, view); return; }
         if (!TextUtils.isEmpty(url)) Glide.with(App.get()).asBitmap().load(getUrl(url)).placeholder(R.drawable.ic_img_loading).listener(getListener(view)).into(view);
         else if (text.length() > 0) view.setImageDrawable(getTextDrawable(text.substring(0, 1), true));
         else view.setImageResource(R.drawable.ic_img_error);
@@ -130,17 +131,25 @@ public class ImgUtil {
         };
     }
 
-    // .bnc 加密封面（KISSAV/禁漫等站）：AES-128-ECB，密钥为网页端公开的固定值
+    // 加密封面（KISSAV/禁漫等站）：.bnc 为 AES-128-ECB，imkrq/eisees 的 .jpeg/.webp 为 AES-128-CBC，密钥均为网页端公开的固定值
     private static final ExecutorService BNC_EXECUTOR = Executors.newFixedThreadPool(4);
     private static final OkHttpClient BNC_CLIENT = new OkHttpClient();
     private static final android.util.LruCache<String, Bitmap> BNC_CACHE = new android.util.LruCache<>(64);
     private static final Map<ImageView, String> BNC_VIEWS = Collections.synchronizedMap(new WeakHashMap<>());
 
-    private static boolean isBnc(String url) {
-        return url != null && url.contains(".bnc");
+    private static boolean isEncryptedCover(String url) {
+        if (url == null) return false;
+        if (url.contains(".bnc")) return true;
+        return (url.contains("imkrq.com") || url.contains("eisees.com")) && (url.contains(".jpeg") || url.contains(".webp"));
     }
 
-    private static void loadBnc(String url, ImageView view) {
+    private static boolean isPlainImage(byte[] data) {
+        return data.length > 4 && ((data[0] == (byte) 0xFF && data[1] == (byte) 0xD8)
+                || (data[0] == 'R' && data[1] == 'I' && data[2] == 'F' && data[3] == 'F')
+                || (data[0] == (byte) 0x89 && data[1] == 'P' && data[2] == 'N' && data[3] == 'G'));
+    }
+
+    private static void loadEncryptedCover(String url, ImageView view) {
         BNC_VIEWS.put(view, url);
         Bitmap cached = BNC_CACHE.get(url);
         if (cached != null) {
@@ -153,9 +162,18 @@ public class ImgUtil {
             try (Response response = BNC_CLIENT.newCall(new Request.Builder().url(url).build()).execute()) {
                 if (!response.isSuccessful() || response.body() == null) return;
                 byte[] cipher = response.body().bytes();
-                Cipher aes = Cipher.getInstance("AES/ECB/PKCS5Padding");
-                aes.init(Cipher.DECRYPT_MODE, new SecretKeySpec("525202f9149e061d".getBytes("UTF-8"), "AES"));
-                byte[] plain = aes.doFinal(cipher);
+                byte[] plain;
+                if (isPlainImage(cipher)) {
+                    plain = cipher;
+                } else if (url.contains(".bnc")) {
+                    Cipher aes = Cipher.getInstance("AES/ECB/PKCS5Padding");
+                    aes.init(Cipher.DECRYPT_MODE, new SecretKeySpec("525202f9149e061d".getBytes("UTF-8"), "AES"));
+                    plain = aes.doFinal(cipher);
+                } else {
+                    Cipher aes = Cipher.getInstance("AES/CBC/NoPadding");
+                    aes.init(Cipher.DECRYPT_MODE, new SecretKeySpec("f5d965df75336270".getBytes("UTF-8"), "AES"), new IvParameterSpec("97b60394abc2fbe1".getBytes("UTF-8")));
+                    plain = aes.doFinal(cipher, 0, cipher.length / 16 * 16);
+                }
                 Bitmap bitmap = BitmapFactory.decodeByteArray(plain, 0, plain.length);
                 if (bitmap == null) return;
                 BNC_CACHE.put(url, bitmap);
