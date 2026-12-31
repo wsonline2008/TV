@@ -96,6 +96,10 @@ public class Site implements Parcelable {
     private Style style;
 
     @Ignore
+    @SerializedName("imgDecrypt")
+    private JsonElement imgDecrypt;
+
+    @Ignore
     private boolean activated;
 
     public static Site objectFrom(JsonElement element) {
@@ -219,6 +223,18 @@ public class Site implements Parcelable {
         return header;
     }
 
+    // 188X 站点开关：封面解密 "cbc"/"ecb"/1（1=自动），未设为空
+    public String getImgDecrypt() {
+        if (imgDecrypt == null || imgDecrypt.isJsonNull()) return "";
+        try {
+            if (imgDecrypt.isJsonPrimitive() && imgDecrypt.getAsJsonPrimitive().isNumber()) return imgDecrypt.getAsInt() == 1 ? "1" : "";
+            String v = imgDecrypt.getAsString().trim().toLowerCase();
+            return v.equals("cbc") || v.equals("ecb") || v.equals("1") || v.equals("true") ? (v.equals("true") ? "1" : v) : "";
+        } catch (Exception e) {
+            return "";
+        }
+    }
+
     public Style getStyle() {
         return style;
     }
@@ -329,6 +345,7 @@ public class Site implements Parcelable {
         dest.writeStringList(this.categories);
         dest.writeParcelable(this.style, flags);
         dest.writeByte(this.activated ? (byte) 1 : (byte) 0);
+        dest.writeString(getImgDecrypt());
     }
 
     protected Site(Parcel in) {
@@ -348,6 +365,8 @@ public class Site implements Parcelable {
         this.categories = in.createStringArrayList();
         this.style = in.readParcelable(Style.class.getClassLoader());
         this.activated = in.readByte() != 0;
+        String imgDecryptValue = in.readString();
+        this.imgDecrypt = imgDecryptValue == null || imgDecryptValue.isEmpty() ? null : new com.google.gson.JsonPrimitive(imgDecryptValue);
     }
 
     public static final Creator<Site> CREATOR = new Creator<>() {

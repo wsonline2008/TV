@@ -22,6 +22,7 @@ import com.bumptech.glide.signature.ObjectKey;
 import com.fongmi.android.tv.App;
 import com.fongmi.android.tv.R;
 import com.fongmi.android.tv.Setting;
+import com.fongmi.android.tv.api.config.VodConfig;
 import com.github.catvod.utils.Json;
 import com.google.common.net.HttpHeaders;
 
@@ -66,7 +67,8 @@ public class ImgUtil {
 
     public static void load(String text, String url, ImageView view, ImageView.ScaleType scaleType, boolean rect) {
         view.setScaleType(scaleType);
-        if (isEncryptedCover(url)) { loadEncryptedCover(url, view); return; }
+        String decryptMode = decryptMode(url);
+        if (decryptMode != null) { loadEncryptedCover(url, view, decryptMode); return; }
         if (!TextUtils.isEmpty(url)) Glide.with(App.get()).asBitmap().load(getUrl(url)).placeholder(R.drawable.ic_img_loading).skipMemoryCache(true).dontAnimate().sizeMultiplier(Setting.getThumbnail()).signature(getSignature(url)).listener(getListener(view, scaleType)).into(view);
         else if (text.length() > 0) view.setImageDrawable(getTextDrawable(text.substring(0, 1), rect));
         else view.setImageResource(R.drawable.ic_img_error);
@@ -74,7 +76,8 @@ public class ImgUtil {
 
     public static void loadVod(String text, String url, ImageView view) {
         view.setScaleType(ImageView.ScaleType.CENTER);
-        if (isEncryptedCover(url)) { loadEncryptedCover(url, view); return; }
+        String decryptMode = decryptMode(url);
+        if (decryptMode != null) { loadEncryptedCover(url, view, decryptMode); return; }
         if (!TextUtils.isEmpty(url)) Glide.with(App.get()).asBitmap().load(getUrl(url)).placeholder(R.drawable.ic_img_loading).listener(getListener(view)).into(view);
         else if (text.length() > 0) view.setImageDrawable(getTextDrawable(text.substring(0, 1), true));
         else view.setImageResource(R.drawable.ic_img_error);
@@ -137,11 +140,35 @@ public class ImgUtil {
     private static final android.util.LruCache<String, Bitmap> BNC_CACHE = new android.util.LruCache<>(64);
     private static final Map<ImageView, String> BNC_VIEWS = Collections.synchronizedMap(new WeakHashMap<>());
 
-    private static boolean isEncryptedCover(String url) {
-        if (url == null) return false;
-        if (url.contains(".bnc")) return true;
-        return (url.contains("imkrq.com") || url.contains("eisees.com") || url.contains("efzstic.cn"))
+    // 返回解密模式 ecb/cbc，null=不解密。188X 站点 imgDecrypt 开启时不看域名白名单；未开走原白名单兼容旧站
+    private static String decryptMode(String url) {
+        if (TextUtils.isEmpty(url) || !url.startsWith("http")) return null;
+        String siteMode = "";
+        try { siteMode = VodConfig.get().getHome().getImgDecrypt(); } catch (Exception ignored) {}
+        if (!siteMode.isEmpty()) return siteMode.equals("1") ? (url.contains(".bnc") ? "ecb" : "cbc") : siteMode;
+        if (url.contains(".bnc")) return "ecb";
+        boolean whitelist = (url.contains("imkrq.com") || url.contains("eisees.com") || url.contains("efzstic.cn"))
                 && (url.contains(".jpeg") || url.contains(".webp") || url.contains(".jpg") || url.contains(".png"));
+        return whitelist ? "cbc" : null;
+    }
+
+    private static Bitmap decryptBitmap(byte[] cipher, String mode) {
+        try {
+            if (isPlainImage(cipher)) return BitmapFactory.decodeByteArray(cipher, 0, cipher.length);
+            byte[] plain;
+            if ("ecb".equals(mode)) {
+                Cipher aes = Cipher.getInstance("AES/ECB/PKCS5Padding");
+                aes.init(Cipher.DECRYPT_MODE, new SecretKeySpec("525202f9149e061d".getBytes("UTF-8"), "AES"));
+                plain = aes.doFinal(cipher);
+            } else {
+                Cipher aes = Cipher.getInstance("AES/CBC/NoPadding");
+                aes.init(Cipher.DECRYPT_MODE, new SecretKeySpec("f5d965df75336270".getBytes("UTF-8"), "AES"), new IvParameterSpec("97b60394abc2fbe1".getBytes("UTF-8")));
+                plain = aes.doFinal(cipher, 0, cipher.length / 16 * 16);
+            }
+            return BitmapFactory.decodeByteArray(plain, 0, plain.length);
+        } catch (Exception e) {
+            return null;
+        }
     }
 
     private static boolean isPlainImage(byte[] data) {
@@ -150,7 +177,7 @@ public class ImgUtil {
                 || (data[0] == (byte) 0x89 && data[1] == 'P' && data[2] == 'N' && data[3] == 'G'));
     }
 
-    private static void loadEncryptedCover(String url, ImageView view) {
+    private static void loadEncryptedCover(String url, ImageView view, String mode) {
         BNC_VIEWS.put(view, url);
         Bitmap cached = BNC_CACHE.get(url);
         if (cached != null) {
@@ -163,24 +190,14 @@ public class ImgUtil {
             try (Response response = BNC_CLIENT.newCall(new Request.Builder().url(url).build()).execute()) {
                 if (!response.isSuccessful() || response.body() == null) return;
                 byte[] cipher = response.body().bytes();
-                byte[] plain;
-                if (isPlainImage(cipher)) {
-                    plain = cipher;
-                } else if (url.contains(".bnc")) {
-                    Cipher aes = Cipher.getInstance("AES/ECB/PKCS5Padding");
-                    aes.init(Cipher.DECRYPT_MODE, new SecretKeySpec("525202f9149e061d".getBytes("UTF-8"), "AES"));
-                    plain = aes.doFinal(cipher);
-                } else {
-                    Cipher aes = Cipher.getInstance("AES/CBC/NoPadding");
-                    aes.init(Cipher.DECRYPT_MODE, new SecretKeySpec("f5d965df75336270".getBytes("UTF-8"), "AES"), new IvParameterSpec("97b60394abc2fbe1".getBytes("UTF-8")));
-                    plain = aes.doFinal(cipher, 0, cipher.length / 16 * 16);
-                }
-                Bitmap bitmap = BitmapFactory.decodeByteArray(plain, 0, plain.length);
+                Bitmap bitmap = decryptBitmap(cipher, mode);
+                if (bitmap == null) bitmap = decryptBitmap(cipher, "ecb".equals(mode) ? "cbc" : "ecb");
                 if (bitmap == null) return;
-                BNC_CACHE.put(url, bitmap);
+                final Bitmap result = bitmap;
+                BNC_CACHE.put(url, result);
                 view.post(() -> {
                     if (url.equals(BNC_VIEWS.get(view))) {
-                        view.setImageBitmap(bitmap);
+                        view.setImageBitmap(result);
                         view.setScaleType(ImageView.ScaleType.CENTER_CROP);
                     }
                 });
