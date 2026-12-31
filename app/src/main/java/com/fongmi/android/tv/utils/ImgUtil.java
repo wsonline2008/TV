@@ -131,7 +131,7 @@ public class ImgUtil {
         };
     }
 
-    // 加密封面（KISSAV/禁漫等站）：.bnc 为 AES-128-ECB，imkrq/eisees 的 .jpeg/.webp 为 AES-128-CBC，密钥均为网页端公开的固定值
+    // 加密封面（KISSAV/禁漫/成人短剧等站）：.bnc 为 AES-128-ECB，imkrq/eisees/efzstic 的图片为 AES-128-CBC，密钥均为网页端公开的固定值
     private static final ExecutorService BNC_EXECUTOR = Executors.newFixedThreadPool(4);
     private static final OkHttpClient BNC_CLIENT = new OkHttpClient();
     private static final android.util.LruCache<String, Bitmap> BNC_CACHE = new android.util.LruCache<>(64);
@@ -140,7 +140,8 @@ public class ImgUtil {
     private static boolean isEncryptedCover(String url) {
         if (url == null) return false;
         if (url.contains(".bnc")) return true;
-        return (url.contains("imkrq.com") || url.contains("eisees.com")) && (url.contains(".jpeg") || url.contains(".webp"));
+        return (url.contains("imkrq.com") || url.contains("eisees.com") || url.contains("efzstic.cn"))
+                && (url.contains(".jpeg") || url.contains(".webp") || url.contains(".jpg") || url.contains(".png"));
     }
 
     private static boolean isPlainImage(byte[] data) {
