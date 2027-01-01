@@ -140,7 +140,7 @@ public class CollectActivity extends BaseActivity implements CustomScroller.Call
     }
 
     private void setViewType(int viewType) {
-        int count = Product.getColumn(this) - 1;
+        int count = Math.max(1, Product.getColumn(this) - 1);
         mSearchAdapter.setViewType(viewType, count);
         mSearchAdapter.setSize(Product.getSpec(this, ResUtil.dp2px(128 + (count) * 16), count));
         ((GridLayoutManager) mBinding.recycler.getLayoutManager()).setSpanCount(mSearchAdapter.isGrid() ? count : 1);

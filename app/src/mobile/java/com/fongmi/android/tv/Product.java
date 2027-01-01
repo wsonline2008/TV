@@ -12,13 +12,14 @@ public class Product {
     }
 
     public static int getColumn(Context context) {
+        if (Setting.getSize() >= 4) return 1;
         int count = ResUtil.isLand(context) ? 7 : 5;
         count = count + (ResUtil.isPad() ? 1 : 0);
         return Math.abs(Setting.getSize() - count);
     }
 
     public static int getColumn(Context context, Style style) {
-        return style.isLand() ? getColumn(context) - 1 : getColumn(context);
+        return Math.max(1, style.isLand() ? getColumn(context) - 1 : getColumn(context));
     }
 
     public static int[] getSpec(Context context) {

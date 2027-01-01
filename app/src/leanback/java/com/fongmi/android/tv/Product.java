@@ -10,11 +10,11 @@ public class Product {
     }
 
     public static int getColumn() {
-        return Math.abs(Setting.getSize() - 7);
+        return Setting.getSize() >= 4 ? 1 : Math.abs(Setting.getSize() - 7);
     }
 
     public static int getColumn(Style style) {
-        return style.isLand() ? getColumn() - 1 : getColumn();
+        return Math.max(1, style.isLand() ? getColumn() - 1 : getColumn());
     }
 
     public static int[] getSpec(Style style) {

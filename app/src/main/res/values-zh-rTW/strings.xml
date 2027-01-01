@@ -226,6 +226,7 @@
         <item>中</item>
         <item>大</item>
         <item>特大</item>
+        <item>巨大</item>
     </string-array>
 
     <string-array name="select_scale">
