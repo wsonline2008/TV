@@ -8,6 +8,12 @@
         android:visible="false" />
 
     <item
+        android:id="@+id/action"
+        android:icon="@drawable/ic_fab_link"
+        android:title="@string/nav_action"
+        android:visible="false" />
+
+    <item
         android:id="@+id/live"
         android:icon="@drawable/ic_nav_live"
         android:title="@string/nav_live"
