@@ -6,7 +6,9 @@ import android.content.Intent;
 import android.graphics.Rect;
 import android.graphics.drawable.Drawable;
 import android.text.TextUtils;
+import android.view.GestureDetector;
 import android.view.LayoutInflater;
+import android.view.MotionEvent;
 import android.view.View;
 import android.view.ViewGroup;
 
@@ -171,7 +173,37 @@ public class VodFragment extends BaseFragment implements SiteCallback, FilterCal
                 outRect.bottom = ResUtil.dp2px(12);
             }
         });
+        setPanelOutsideClose(mBinding.typeAll, this::hideTypeAll);
+        setPanelOutsideClose(mBinding.filterAll, this::hideFilterAll);
         mBinding.pager.setAdapter(new PageAdapter(getChildFragmentManager()));
+    }
+
+    // 面板展开时点分类/筛选值以外的地方关闭面板；拖动滚动不触发
+    private void setPanelOutsideClose(RecyclerView panel, Runnable hide) {
+        GestureDetector detector = new GestureDetector(getContext(), new GestureDetector.SimpleOnGestureListener() {
+            @Override
+            public boolean onSingleTapUp(@NonNull MotionEvent e) {
+                View child = panel.findChildViewUnder(e.getX(), e.getY());
+                if (child instanceof RecyclerView) {
+                    // 筛选面板每行是内层 RecyclerView，点行内空白也算点外面
+                    child = ((RecyclerView) child).findChildViewUnder(e.getX() - child.getLeft(), e.getY() - child.getTop());
+                }
+                if (child == null) hide.run();
+                return true;
+            }
+        });
+        panel.addOnItemTouchListener(new RecyclerView.SimpleOnItemTouchListener() {
+            @Override
+            public boolean onInterceptTouchEvent(@NonNull RecyclerView rv, @NonNull MotionEvent e) {
+                detector.onTouchEvent(e);
+                return false;
+            }
+        });
+    }
+
+    private void hidePanels() {
+        hideTypeAll();
+        hideFilterAll();
     }
 
     private void setViewModel() {
@@ -261,6 +293,7 @@ public class VodFragment extends BaseFragment implements SiteCallback, FilterCal
     }
 
     private void onLogo(View view) {
+        hidePanels();
         SiteDialog.create(this).change().show();
     }
 
@@ -327,6 +360,7 @@ public class VodFragment extends BaseFragment implements SiteCallback, FilterCal
     }
 
     private void onKeep(View view) {
+        hidePanels();
         KeepActivity.start(getActivity());
     }
 
@@ -339,19 +373,23 @@ public class VodFragment extends BaseFragment implements SiteCallback, FilterCal
     }
 
     private void onHot(View view) {
+        hidePanels();
         CollectActivity.start(getActivity());
     }
 
     private void onSearch(View view) {
+        hidePanels();
         if (Setting.isHotWord()) CollectActivity.start(getActivity(), mBinding.hot.getText().toString());
         else CollectActivity.start(getActivity());
     }
 
     private void onSearchIcon(View view) {
+        hidePanels();
         CollectActivity.start(getActivity());
     }
 
     private void onHistory(View view) {
+        hidePanels();
         HistoryActivity.start(getActivity());
     }
 
@@ -492,6 +530,7 @@ public class VodFragment extends BaseFragment implements SiteCallback, FilterCal
 
     @Override
     public void onItemClick(int position, Class item) {
+        hidePanels();
         mBinding.pager.setCurrentItem(position);
         mAdapter.setActivated(position);
         mAllAdapter.notifyDataSetChanged();
