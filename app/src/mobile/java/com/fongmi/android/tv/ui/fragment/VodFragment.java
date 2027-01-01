@@ -54,7 +54,6 @@ import com.fongmi.android.tv.ui.activity.VideoActivity;
 import com.fongmi.android.tv.ui.adapter.FilterAdapter;
 import com.fongmi.android.tv.ui.adapter.TypeAdapter;
 import com.fongmi.android.tv.ui.base.BaseFragment;
-import com.fongmi.android.tv.ui.dialog.FilterDialog;
 import com.fongmi.android.tv.ui.dialog.LinkDialog;
 import com.fongmi.android.tv.ui.dialog.ReceiveDialog;
 import com.fongmi.android.tv.ui.dialog.SiteDialog;
@@ -65,6 +64,7 @@ import com.fongmi.android.tv.utils.ResUtil;
 import com.fongmi.android.tv.utils.UrlUtil;
 import com.github.catvod.net.OkHttp;
 import com.google.android.flexbox.FlexDirection;
+import com.google.android.material.floatingactionbutton.FloatingActionButton;
 import com.google.android.flexbox.FlexboxLayoutManager;
 import com.google.common.net.HttpHeaders;
 import com.permissionx.guolindev.PermissionX;
@@ -91,8 +91,6 @@ public class VodFragment extends BaseFragment implements SiteCallback, FilterCal
     private Runnable mRunnable;
     private List<String> mHots;
     private Result mResult;
-    private boolean mTopMode;
-    private boolean mFilterMode;
 
     public static VodFragment newInstance() {
         return new VodFragment();
@@ -133,6 +131,7 @@ public class VodFragment extends BaseFragment implements SiteCallback, FilterCal
         mBinding.search.setOnClickListener(this::onSearch);
         mBinding.searchIcon.setOnClickListener(this::onSearchIcon);
         mBinding.history.setOnClickListener(this::onHistory);
+        mBinding.top.setOnClickListener(this::onTop);
         mBinding.pager.addOnPageChangeListener(new ViewPager.SimpleOnPageChangeListener() {
             @Override
             public void onPageSelected(int position) {
@@ -140,7 +139,7 @@ public class VodFragment extends BaseFragment implements SiteCallback, FilterCal
                 mAdapter.setActivated(position);
                 mAllAdapter.notifyDataSetChanged();
                 if (mBinding.filterAll.getVisibility() == View.VISIBLE) setFilterAll();
-                setActionMode(position);
+                hideTop();
             }
         });
     }
@@ -256,41 +255,37 @@ public class VodFragment extends BaseFragment implements SiteCallback, FilterCal
         mAdapter.addAll(handle(result));
         mAllAdapter.setItems(mAdapter.getItems());
         mBinding.pager.getAdapter().notifyDataSetChanged();
-        setActionMode(0);
+        hideTop();
         hideProgress();
         checkRetry();
     }
 
-    private void setActionMode(int position) {
-        mTopMode = false;
-        mFilterMode = position < mAdapter.getItemCount() && !mAdapter.get(position).getFilters().isEmpty();
-        updateActionIcon();
-    }
-
-    private void updateActionIcon() {
-        if (getActivity() instanceof MainActivity) ((MainActivity) getActivity()).setNavActionIcon(mTopMode ? R.drawable.ic_fab_top : mFilterMode ? R.drawable.ic_fab_filter : R.drawable.ic_fab_link);
-    }
-
-    // 列表下滚时底部第二按钮变回顶部（原悬浮按钮逻辑），上滚恢复筛选/单地址
+    // 悬浮按钮只保留回顶部：列表下滚显示，上滚隐藏
     public void onListScroll(int dy) {
         if (dy == 0 || mBinding.typeAll.getVisibility() == View.VISIBLE || mBinding.filterAll.getVisibility() == View.VISIBLE) return;
-        boolean top = dy > 0;
-        if (top == mTopMode) return;
-        mTopMode = top;
-        updateActionIcon();
+        if (dy > 0 && mBinding.top.getVisibility() != View.VISIBLE) mBinding.top.show();
+        else if (dy < 0 && mBinding.top.getVisibility() == View.VISIBLE) hideTop();
     }
 
+    private void hideTop() {
+        if (mBinding.top.getVisibility() != View.VISIBLE) return;
+        mBinding.top.hide(new FloatingActionButton.OnVisibilityChangedListener() {
+            @Override
+            public void onHidden(FloatingActionButton fab) {
+                mBinding.top.setVisibility(View.INVISIBLE);
+            }
+        });
+    }
+
+    private void onTop(View view) {
+        getFragment().scrollToTop();
+        hideTop();
+    }
+
+    // 底部第二按钮只保留播放单个地址（筛选在站点名处）
     public void onNavAction() {
         hidePanels();
-        if (mTopMode) {
-            getFragment().scrollToTop();
-            mTopMode = false;
-            updateActionIcon();
-        } else if (mFilterMode) {
-            onFilter(null);
-        } else {
-            onLink(null);
-        }
+        onLink(null);
     }
 
     private void checkRetry() {
@@ -317,6 +312,7 @@ public class VodFragment extends BaseFragment implements SiteCallback, FilterCal
     }
 
     private void showTypeAll() {
+        hideTop();
         hideFilterAll();
         mAllAdapter.setItems(mAdapter.getItems());
         mBinding.typeAll.setVisibility(View.VISIBLE);
@@ -327,7 +323,6 @@ public class VodFragment extends BaseFragment implements SiteCallback, FilterCal
         if (mBinding.typeAll.getVisibility() != View.VISIBLE) return;
         mBinding.typeAll.setVisibility(View.GONE);
         mBinding.typeArrow.setRotation(0);
-        setActionMode(mBinding.pager.getCurrentItem());
     }
 
     private void setFilterAll() {
@@ -340,6 +335,7 @@ public class VodFragment extends BaseFragment implements SiteCallback, FilterCal
             Notify.show("当前分类无筛选");
             return;
         }
+        hideTop();
         hideTypeAll();
         setFilterAll();
         mBinding.filterAll.setVisibility(View.VISIBLE);
@@ -348,7 +344,6 @@ public class VodFragment extends BaseFragment implements SiteCallback, FilterCal
     private void hideFilterAll() {
         if (mBinding.filterAll.getVisibility() != View.VISIBLE) return;
         mBinding.filterAll.setVisibility(View.GONE);
-        setActionMode(mBinding.pager.getCurrentItem());
     }
 
     private boolean onRefresh(View view) {
@@ -369,10 +364,6 @@ public class VodFragment extends BaseFragment implements SiteCallback, FilterCal
 
     private void onRetry(View view) {
         homeContent();
-    }
-
-    private void onFilter(View view) {
-        if (mAdapter.getItemCount() > 0) FilterDialog.create().filter(mAdapter.get(mBinding.pager.getCurrentItem()).getFilters()).show(this);
     }
 
     private void onHot(View view) {
@@ -408,7 +399,7 @@ public class VodFragment extends BaseFragment implements SiteCallback, FilterCal
     private void homeContent() {
         setSiteText();
         showProgress();
-        setActionMode(0);
+        hideTop();
         hideTypeAll();
         hideFilterAll();
         mAdapter.clear();

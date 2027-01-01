@@ -146,10 +146,6 @@ public class MainActivity extends BaseActivity implements NavigationBarView.OnIt
         mBinding.navigation.getMenu().findItem(R.id.live).setVisible(LiveConfig.hasUrl());
     }
 
-    public void setNavActionIcon(int resId) {
-        mBinding.navigation.getMenu().findItem(R.id.action).setIcon(resId);
-    }
-
     private boolean onNavAction() {
         if (!mManager.isVisible(0)) {
             mBinding.navigation.setSelectedItemId(R.id.vod);
