@@ -105,6 +105,10 @@ public class ResUtil {
         return (int) TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, dp, getDisplayMetrics());
     }
 
+    public static int mm2px(float mm) {
+        return (int) TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_MM, mm, getDisplayMetrics());
+    }
+
     public static int getDrawable(String resId) {
         return App.get().getResources().getIdentifier(resId, "drawable", App.get().getPackageName());
     }
