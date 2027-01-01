@@ -14,5 +14,5 @@
     android:paddingTop="1mm"
     android:paddingEnd="10dp"
     android:paddingBottom="1mm"
-    android:textSize="11sp"
+    android:textSize="14sp"
     tools:text="電影" />

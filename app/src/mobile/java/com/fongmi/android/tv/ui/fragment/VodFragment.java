@@ -311,7 +311,7 @@ public class VodFragment extends BaseFragment implements SiteCallback, FilterCal
         hideFilterAll();
         mAllAdapter.setItems(mAdapter.getItems());
         mBinding.typeAll.setVisibility(View.VISIBLE);
-        mBinding.typeArrow.setRotation(270);
+        mBinding.typeArrow.setRotation(180);
         mBinding.filter.setVisibility(View.GONE);
         mBinding.link.setVisibility(View.GONE);
         mBinding.top.setVisibility(View.INVISIBLE);
@@ -320,7 +320,7 @@ public class VodFragment extends BaseFragment implements SiteCallback, FilterCal
     private void hideTypeAll() {
         if (mBinding.typeAll.getVisibility() != View.VISIBLE) return;
         mBinding.typeAll.setVisibility(View.GONE);
-        mBinding.typeArrow.setRotation(90);
+        mBinding.typeArrow.setRotation(0);
         setFabVisible(mBinding.pager.getCurrentItem());
     }
 
