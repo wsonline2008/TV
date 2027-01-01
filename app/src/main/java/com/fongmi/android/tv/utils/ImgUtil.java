@@ -44,6 +44,14 @@ import jahirfiquitiva.libs.textdrawable.TextDrawable;
 
 public class ImgUtil {
 
+    // 封面默认 UA：优先设置里的 UA，为空用香奶儿.py 的 iPhone Safari UA（用户实测：之前有 UA 访问不了图片、改用这种 UA 就可以）。不少封面域名拦 okhttp 默认 UA（如 CelebMasta），爬虫不用逐站加 @User-Agent= 后缀，封面也不用下载本地化
+    private static final String BROWSER_UA = "Mozilla/5.0 (iPhone; CPU iPhone OS 14_4 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/14.0 Mobile/15E148 Safari/604.1";
+
+    private static String coverUa() {
+        String ua = Setting.getUa();
+        return TextUtils.isEmpty(ua) ? BROWSER_UA : ua;
+    }
+
     private static ObjectKey getSignature(String url) {
         return new ObjectKey(url + "_" + Setting.getQuality());
     }
@@ -104,6 +112,7 @@ public class ImgUtil {
         if (url.contains("@Cookie=")) builder.addHeader(HttpHeaders.COOKIE, param = url.split("@Cookie=")[1].split("@")[0]);
         if (url.contains("@Referer=")) builder.addHeader(HttpHeaders.REFERER, param = url.split("@Referer=")[1].split("@")[0]);
         if (url.contains("@User-Agent=")) builder.addHeader(HttpHeaders.USER_AGENT, param = url.split("@User-Agent=")[1].split("@")[0]);
+        else if (!url.toLowerCase().contains("user-agent")) builder.addHeader(HttpHeaders.USER_AGENT, coverUa());
         url = param == null ? url : url.split("@")[0];
         return TextUtils.isEmpty(url) ? null : new GlideUrl(url, builder.build());
     }
@@ -187,7 +196,7 @@ public class ImgUtil {
         }
         view.setImageResource(R.drawable.ic_img_loading);
         BNC_EXECUTOR.execute(() -> {
-            try (Response response = BNC_CLIENT.newCall(new Request.Builder().url(url).build()).execute()) {
+            try (Response response = BNC_CLIENT.newCall(new Request.Builder().url(url).header(HttpHeaders.USER_AGENT, coverUa()).build()).execute()) {
                 if (!response.isSuccessful() || response.body() == null) return;
                 byte[] cipher = response.body().bytes();
                 Bitmap bitmap = decryptBitmap(cipher, mode);
