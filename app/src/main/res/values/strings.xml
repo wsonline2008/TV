@@ -106,6 +106,7 @@
     <string name="setting_background_color">Solid color</string>
     <string name="setting_background_brightness">Brightness</string>
     <string name="setting_background_error">Failed to load wallpaper</string>
+    <string name="setting_cover_background">Cover background</string>
     <string name="setting_home_ui">Home ui style</string>
     <string name="setting_home_buttons">Home buttons</string>
     <string name="setting_doh">DoH</string>

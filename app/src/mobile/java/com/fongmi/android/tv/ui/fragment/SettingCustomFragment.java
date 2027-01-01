@@ -61,6 +61,7 @@ public class SettingCustomFragment extends BaseFragment {
     protected void initView() {
         mBinding.sizeText.setText((size = ResUtil.getStringArray(R.array.select_size))[Setting.getSize()]);
         mBinding.backgroundText.setText(getBackgroundText());
+        mBinding.coverBackgroundText.setText(getCoverBackgroundText());
         mBinding.speedText.setText(getSpeedText());
         mBinding.incognitoText.setText(getSwitch(Setting.isIncognito()));
         mBinding.aggregatedSearchText.setText(getSwitch(Setting.isAggregatedSearch()));
@@ -76,6 +77,7 @@ public class SettingCustomFragment extends BaseFragment {
     protected void initEvent() {
         mBinding.size.setOnClickListener(this::setSize);
         mBinding.background.setOnClickListener(this::setBackground);
+        mBinding.coverBackground.setOnClickListener(view -> showColorDialog(true));
         mBinding.speed.setOnClickListener(this::setSpeed);
         mBinding.speed.setOnLongClickListener(this::resetSpeed);
         mBinding.incognito.setOnClickListener(this::setIncognito);
@@ -115,7 +117,7 @@ public class SettingCustomFragment extends BaseFragment {
             } else if (which == 1) {
                 showWallpaperDialog();
             } else {
-                showColorDialog();
+                showColorDialog(false);
             }
         }).show();
     }
@@ -168,13 +170,18 @@ public class SettingCustomFragment extends BaseFragment {
         });
     }
 
-    private void showColorDialog() {
+    private String getCoverBackgroundText() {
+        int color = Setting.getCoverColor();
+        return color == 0 ? background[0] : String.format(Locale.getDefault(), "#%06X", color & 0xFFFFFF);
+    }
+
+    private void showColorDialog(boolean cover) {
         int padding = ResUtil.dp2px(24);
         LinearLayout layout = new LinearLayout(getActivity());
         layout.setOrientation(LinearLayout.VERTICAL);
         layout.setPadding(padding, padding / 2, padding, 0);
         ColorPaletteView palette = new ColorPaletteView(getActivity());
-        palette.setColor(Setting.getWallColor());
+        palette.setColor(cover && Setting.getCoverColor() == 0 ? 0xFF202020 : cover ? Setting.getCoverColor() : Setting.getWallColor());
         layout.addView(palette, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ResUtil.dp2px(260)));
         TextView brightness = new TextView(getActivity());
         brightness.setText(R.string.setting_background_brightness);
@@ -209,11 +216,17 @@ public class SettingCustomFragment extends BaseFragment {
             public void onStopTrackingTouch(SeekBar seekBar) {
             }
         });
-        new MaterialAlertDialogBuilder(getActivity()).setTitle(R.string.setting_background_color).setView(layout).setNegativeButton(R.string.dialog_negative, null).setPositiveButton(R.string.dialog_positive, (dialog, which) -> {
-            Setting.putWallColor(palette.getColor());
-            Setting.putWallMode(2);
-            mBinding.backgroundText.setText(getBackgroundText());
-            RefreshEvent.wall();
+        new MaterialAlertDialogBuilder(getActivity()).setTitle(cover ? R.string.setting_cover_background : R.string.setting_background_color).setView(layout).setNegativeButton(R.string.dialog_negative, null).setPositiveButton(R.string.dialog_positive, (dialog, which) -> {
+            if (cover) {
+                Setting.putCoverColor(palette.getColor());
+                mBinding.coverBackgroundText.setText(getCoverBackgroundText());
+                RefreshEvent.config();
+            } else {
+                Setting.putWallColor(palette.getColor());
+                Setting.putWallMode(2);
+                mBinding.backgroundText.setText(getBackgroundText());
+                RefreshEvent.wall();
+            }
         }).show();
     }
 

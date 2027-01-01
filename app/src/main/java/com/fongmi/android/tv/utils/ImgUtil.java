@@ -74,6 +74,7 @@ public class ImgUtil {
     }
 
     public static void load(String text, String url, ImageView view, ImageView.ScaleType scaleType, boolean rect) {
+        view.setBackgroundColor(Setting.getCoverColor());
         view.setScaleType(scaleType);
         String decryptMode = decryptMode(url);
         if (decryptMode != null) { loadEncryptedCover(url, view, decryptMode); return; }
@@ -83,6 +84,7 @@ public class ImgUtil {
     }
 
     public static void loadVod(String text, String url, ImageView view) {
+        view.setBackgroundColor(Setting.getCoverColor());
         view.setScaleType(ImageView.ScaleType.CENTER);
         String decryptMode = decryptMode(url);
         if (decryptMode != null) { loadEncryptedCover(url, view, decryptMode); return; }

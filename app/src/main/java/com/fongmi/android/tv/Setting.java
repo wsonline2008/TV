@@ -98,6 +98,14 @@ public class Setting {
         Prefers.put("wall_color", color);
     }
 
+    public static int getCoverColor() {
+        return Prefers.getInt("cover_color", 0);
+    }
+
+    public static void putCoverColor(int color) {
+        Prefers.put("cover_color", color);
+    }
+
     public static int getReset() {
         return Prefers.getInt("reset", 0);
     }
