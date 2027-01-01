@@ -19,10 +19,17 @@ public class TypeAdapter extends RecyclerView.Adapter<TypeAdapter.ViewHolder> {
 
     private final OnClickListener mListener;
     private final List<Class> mItems;
+    private final boolean mTrimEdges;
 
     public TypeAdapter(OnClickListener listener) {
+        this(listener, false);
+    }
+
+    // trimEdges：分类栏首尾按钮外侧 margin 为 0，栏左右间距为 0（分类之间仍 1mm）
+    public TypeAdapter(OnClickListener listener, boolean trimEdges) {
         this.mListener = listener;
         this.mItems = new ArrayList<>();
+        this.mTrimEdges = trimEdges;
     }
 
     public interface OnClickListener {
@@ -85,6 +92,12 @@ public class TypeAdapter extends RecyclerView.Adapter<TypeAdapter.ViewHolder> {
         Class item = mItems.get(position);
         holder.binding.text.setText(item.getTypeName());
         holder.binding.text.setActivated(item.isActivated());
+        if (mTrimEdges && holder.binding.text.getLayoutParams() instanceof ViewGroup.MarginLayoutParams) {
+            ViewGroup.MarginLayoutParams params = (ViewGroup.MarginLayoutParams) holder.binding.text.getLayoutParams();
+            params.setMarginStart(position == 0 ? 0 : ResUtil.mm2px(0.5f));
+            params.setMarginEnd(position == mItems.size() - 1 ? 0 : ResUtil.mm2px(0.5f));
+            holder.binding.text.setLayoutParams(params);
+        }
         holder.binding.text.setOnClickListener(v -> mListener.onItemClick(position, item));
     }
 

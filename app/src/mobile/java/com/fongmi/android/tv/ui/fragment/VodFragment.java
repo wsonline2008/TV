@@ -11,6 +11,7 @@ import android.view.LayoutInflater;
 import android.view.MotionEvent;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.TextView;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -159,7 +160,10 @@ public class VodFragment extends BaseFragment implements SiteCallback, FilterCal
     private void setRecyclerView() {
         mBinding.type.setHasFixedSize(true);
         mBinding.type.setItemAnimator(null);
-        mBinding.type.setAdapter(mAdapter = new TypeAdapter(this));
+        mBinding.type.setAdapter(mAdapter = new TypeAdapter(this, true));
+        mBinding.type.addOnLayoutChangeListener((v, l, t, r, b, ol, ot, or, ob) -> {
+            if (r - l != or - ol) updateTypeArrow();
+        });
         mBinding.typeAll.setItemAnimator(null);
         mBinding.typeAll.setLayoutManager(new FlexboxLayoutManager(getContext(), FlexDirection.ROW));
         mBinding.typeAll.setAdapter(mAllAdapter = new TypeAdapter((position, item) -> {
@@ -255,9 +259,39 @@ public class VodFragment extends BaseFragment implements SiteCallback, FilterCal
         mAdapter.addAll(handle(result));
         mAllAdapter.setItems(mAdapter.getItems());
         mBinding.pager.getAdapter().notifyDataSetChanged();
+        mBinding.type.post(this::updateTypeArrow);
         hideTop();
         hideProgress();
         checkRetry();
+    }
+
+    // 分类栏一次能完整显示所有分类时隐藏箭头按钮，放不下才显示
+    private void updateTypeArrow() {
+        if (mBinding == null || getContext() == null) return;
+        View parent = (View) mBinding.type.getParent();
+        int full = parent == null ? 0 : parent.getWidth();
+        if (full == 0) {
+            mBinding.type.post(this::updateTypeArrow);
+            return;
+        }
+        boolean fits = mAdapter.getItemCount() == 0 || measureTypesWidth() <= full;
+        int visibility = fits ? View.GONE : View.VISIBLE;
+        if (mBinding.typeArrow.getVisibility() != visibility) {
+            mBinding.typeArrow.setVisibility(visibility);
+            if (fits) hideTypeAll();
+        }
+    }
+
+    private int measureTypesWidth() {
+        TextView text = (TextView) LayoutInflater.from(getContext()).inflate(R.layout.adapter_type, mBinding.type, false);
+        int width = 0;
+        for (Class item : mAdapter.getItems()) {
+            text.setText(item.getTypeName());
+            text.measure(View.MeasureSpec.UNSPECIFIED, View.MeasureSpec.UNSPECIFIED);
+            width += text.getMeasuredWidth();
+        }
+        if (mAdapter.getItemCount() > 1) width += (mAdapter.getItemCount() - 1) * ResUtil.mm2px(1);
+        return width;
     }
 
     // 悬浮按钮只保留回顶部：列表下滚显示，上滚隐藏

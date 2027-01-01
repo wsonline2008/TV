@@ -133,9 +133,9 @@
                 android:clipChildren="false"
                 android:clipToPadding="false"
                 android:orientation="horizontal"
-                android:paddingStart="0.5mm"
+                android:paddingStart="0dp"
                 android:paddingTop="0dp"
-                android:paddingEnd="0.5mm"
+                android:paddingEnd="0dp"
                 android:paddingBottom="0dp"
                 app:layoutManager="androidx.recyclerview.widget.LinearLayoutManager"
                 tools:listitem="@layout/adapter_type" />
@@ -144,7 +144,8 @@
                 android:id="@+id/typeArrow"
                 android:layout_width="48dp"
                 android:layout_height="28dp"
-                android:layout_marginEnd="6dp"
+                android:layout_marginEnd="0dp"
+                android:visibility="gone"
                 android:background="?attr/selectableItemBackgroundBorderless"
                 android:scaleType="fitXY"
                 android:src="@drawable/ic_action_arrow_down" />
