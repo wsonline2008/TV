@@ -84,6 +84,7 @@ public class SiteDialog implements SiteAdapter.OnClickListener {
         if (adapter.getItemCount() == 0) return;
         dialog.getWindow().setDimAmount(0);
         dialog.show();
+        dialog.getWindow().setLayout(android.view.ViewGroup.LayoutParams.MATCH_PARENT, android.view.ViewGroup.LayoutParams.WRAP_CONTENT);
     }
 
     private void setSearchView() {
