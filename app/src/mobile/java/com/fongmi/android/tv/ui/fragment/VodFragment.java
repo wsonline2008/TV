@@ -48,6 +48,7 @@ import com.fongmi.android.tv.ui.activity.CollectActivity;
 import com.fongmi.android.tv.ui.activity.HistoryActivity;
 import com.fongmi.android.tv.ui.activity.KeepActivity;
 import com.fongmi.android.tv.ui.activity.VideoActivity;
+import com.fongmi.android.tv.ui.adapter.FilterAdapter;
 import com.fongmi.android.tv.ui.adapter.TypeAdapter;
 import com.fongmi.android.tv.ui.base.BaseFragment;
 import com.fongmi.android.tv.ui.dialog.FilterDialog;
@@ -123,6 +124,7 @@ public class VodFragment extends BaseFragment implements SiteCallback, FilterCal
         mBinding.logo.setOnLongClickListener(this::onRefresh);
         mBinding.hot.setOnClickListener(this::onHot);
         mBinding.site.setOnClickListener(this::onSite);
+        mBinding.typeArrow.setOnClickListener(this::onTypeArrow);
         mBinding.keep.setOnClickListener(this::onKeep);
         mBinding.retry.setOnClickListener(this::onRetry);
         mBinding.filter.setOnClickListener(this::onFilter);
@@ -135,6 +137,7 @@ public class VodFragment extends BaseFragment implements SiteCallback, FilterCal
                 mBinding.type.smoothScrollToPosition(position);
                 mAdapter.setActivated(position);
                 mAllAdapter.notifyDataSetChanged();
+                if (mBinding.filterAll.getVisibility() == View.VISIBLE) setFilterAll();
                 setFabVisible(position);
             }
         });
@@ -262,13 +265,20 @@ public class VodFragment extends BaseFragment implements SiteCallback, FilterCal
     }
 
     private void onSite(View view) {
+        if (mBinding.filterAll.getVisibility() == View.VISIBLE) hideFilterAll();
+        else showFilterAll();
+    }
+
+    private void onTypeArrow(View view) {
         if (mBinding.typeAll.getVisibility() == View.VISIBLE) hideTypeAll();
         else showTypeAll();
     }
 
     private void showTypeAll() {
+        hideFilterAll();
         mAllAdapter.setItems(mAdapter.getItems());
         mBinding.typeAll.setVisibility(View.VISIBLE);
+        mBinding.typeArrow.setRotation(270);
         mBinding.filter.setVisibility(View.GONE);
         mBinding.link.setVisibility(View.GONE);
         mBinding.top.setVisibility(View.INVISIBLE);
@@ -277,6 +287,31 @@ public class VodFragment extends BaseFragment implements SiteCallback, FilterCal
     private void hideTypeAll() {
         if (mBinding.typeAll.getVisibility() != View.VISIBLE) return;
         mBinding.typeAll.setVisibility(View.GONE);
+        mBinding.typeArrow.setRotation(90);
+        setFabVisible(mBinding.pager.getCurrentItem());
+    }
+
+    private void setFilterAll() {
+        if (mAdapter.getItemCount() == 0) return;
+        mBinding.filterAll.setAdapter(new FilterAdapter(this, mAdapter.get(mBinding.pager.getCurrentItem()).getFilters(), true));
+    }
+
+    private void showFilterAll() {
+        if (mAdapter.getItemCount() == 0 || mAdapter.get(mBinding.pager.getCurrentItem()).getFilters().isEmpty()) {
+            Notify.show("当前分类无筛选");
+            return;
+        }
+        hideTypeAll();
+        setFilterAll();
+        mBinding.filterAll.setVisibility(View.VISIBLE);
+        mBinding.filter.setVisibility(View.GONE);
+        mBinding.link.setVisibility(View.GONE);
+        mBinding.top.setVisibility(View.INVISIBLE);
+    }
+
+    private void hideFilterAll() {
+        if (mBinding.filterAll.getVisibility() != View.VISIBLE) return;
+        mBinding.filterAll.setVisibility(View.GONE);
         setFabVisible(mBinding.pager.getCurrentItem());
     }
 
@@ -334,6 +369,7 @@ public class VodFragment extends BaseFragment implements SiteCallback, FilterCal
         showProgress();
         setFabVisible(0);
         hideTypeAll();
+        hideFilterAll();
         mAdapter.clear();
         mAllAdapter.clear();
         mViewModel.homeContent();
@@ -477,6 +513,10 @@ public class VodFragment extends BaseFragment implements SiteCallback, FilterCal
     public boolean canBack() {
         if (mBinding.typeAll.getVisibility() == View.VISIBLE) {
             hideTypeAll();
+            return false;
+        }
+        if (mBinding.filterAll.getVisibility() == View.VISIBLE) {
+            hideFilterAll();
             return false;
         }
         if (mBinding.pager.getAdapter() == null) return true;
