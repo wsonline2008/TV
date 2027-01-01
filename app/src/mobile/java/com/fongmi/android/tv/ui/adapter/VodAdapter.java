@@ -16,6 +16,7 @@ import com.fongmi.android.tv.ui.base.ViewType;
 import com.fongmi.android.tv.ui.holder.VodListHolder;
 import com.fongmi.android.tv.ui.holder.VodOvalHolder;
 import com.fongmi.android.tv.ui.holder.VodRectHolder;
+import com.fongmi.android.tv.utils.ImgUtil;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -68,6 +69,7 @@ public class VodAdapter extends RecyclerView.Adapter<BaseVodHolder> {
 
     @Override
     public void onBindViewHolder(@NonNull BaseVodHolder holder, int position) {
+        ImgUtil.applyCoverRoot(holder.itemView);
         holder.initView(mItems.get(position));
     }
 

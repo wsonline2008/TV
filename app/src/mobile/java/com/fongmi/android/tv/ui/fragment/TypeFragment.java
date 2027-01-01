@@ -2,6 +2,7 @@ package com.fongmi.android.tv.ui.fragment;
 
 import android.os.Bundle;
 import android.view.LayoutInflater;
+import android.view.View;
 import android.view.ViewGroup;
 
 import androidx.annotation.NonNull;
@@ -14,6 +15,7 @@ import androidx.viewbinding.ViewBinding;
 
 import com.fongmi.android.tv.Setting;
 import com.fongmi.android.tv.Product;
+import com.fongmi.android.tv.R;
 import com.fongmi.android.tv.api.config.VodConfig;
 import com.fongmi.android.tv.bean.Page;
 import com.fongmi.android.tv.bean.Result;
@@ -29,6 +31,7 @@ import com.fongmi.android.tv.ui.activity.VideoActivity;
 import com.fongmi.android.tv.ui.adapter.VodAdapter;
 import com.fongmi.android.tv.ui.base.BaseFragment;
 import com.fongmi.android.tv.ui.custom.CustomScroller;
+import com.fongmi.android.tv.utils.ImgUtil;
 
 import java.io.Serializable;
 import java.util.ArrayList;
@@ -137,6 +140,17 @@ public class TypeFragment extends BaseFragment implements CustomScroller.Callbac
     protected void initData() {
         mBinding.progressLayout.showProgress();
         getVideo();
+    }
+
+    // 封面背景色变更后直接改已显示条目的背景，不重新绑定（避免封面重新加载）；未显示的条目绑定时自然生效
+    public void refreshCoverColor() {
+        if (mBinding == null) return;
+        for (int i = 0; i < mBinding.recycler.getChildCount(); i++) {
+            View child = mBinding.recycler.getChildAt(i);
+            ImgUtil.applyCoverRoot(child);
+            View image = child.findViewById(R.id.image);
+            if (image != null) image.setBackgroundColor(Setting.getCoverColor());
+        }
     }
 
     private void setRecyclerView() {

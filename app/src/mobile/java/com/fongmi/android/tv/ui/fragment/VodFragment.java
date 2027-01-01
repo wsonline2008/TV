@@ -494,6 +494,9 @@ public class VodFragment extends BaseFragment implements SiteCallback, FilterCal
             case SIZE:
                 homeContent();
                 break;
+            case IMAGE:
+                for (Fragment fragment : getChildFragmentManager().getFragments()) if (fragment instanceof TypeFragment) ((TypeFragment) fragment).refreshCoverColor();
+                break;
             case CONFIG:
                 setAppBarView();
                 setLogo();

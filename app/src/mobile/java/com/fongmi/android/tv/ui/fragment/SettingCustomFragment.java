@@ -220,7 +220,7 @@ public class SettingCustomFragment extends BaseFragment {
             if (cover) {
                 Setting.putCoverColor(palette.getColor());
                 mBinding.coverBackgroundText.setText(getCoverBackgroundText());
-                RefreshEvent.config();
+                RefreshEvent.image();
             } else {
                 Setting.putWallColor(palette.getColor());
                 Setting.putWallMode(2);

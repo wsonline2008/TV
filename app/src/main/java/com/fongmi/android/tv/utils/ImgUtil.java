@@ -3,6 +3,7 @@ package com.fongmi.android.tv.utils;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
 import android.graphics.drawable.Drawable;
+import android.graphics.drawable.GradientDrawable;
 import android.text.TextUtils;
 import android.view.View;
 import android.widget.ImageView;
@@ -71,6 +72,17 @@ public class ImgUtil {
 
     public static void oval(String text, String url, ImageView view) {
         load(text, url, view, ImageView.ScaleType.CENTER, false);
+    }
+
+    // 封面背景色：ImageView 本身只盖住图片区域，图片比例不满/圆角遮罩外/列表行内图片旁的留白是条目根布局的背景，
+    // 只设 ImageView 时留白仍是壁纸/默认色，所以条目根布局也要一起设（未设置颜色时不改根布局原背景）
+    public static void applyCoverRoot(View root) {
+        int color = Setting.getCoverColor();
+        if (root == null || color == 0) return;
+        GradientDrawable drawable = new GradientDrawable();
+        drawable.setColor(color);
+        drawable.setCornerRadius(ResUtil.dp2px(8));
+        root.setBackground(drawable);
     }
 
     public static void load(String text, String url, ImageView view, ImageView.ScaleType scaleType, boolean rect) {
