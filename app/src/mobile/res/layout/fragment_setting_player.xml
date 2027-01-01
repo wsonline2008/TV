@@ -23,7 +23,7 @@
             android:textColor="@color/white"
             android:textSize="20sp"
             android:textStyle="bold"
-            app:layout_scrollFlags="scroll|enterAlways" />
+            />
 
     </com.google.android.material.appbar.AppBarLayout>
 

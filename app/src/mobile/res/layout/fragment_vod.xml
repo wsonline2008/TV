@@ -22,7 +22,7 @@
             android:paddingTop="16dp"
             android:paddingEnd="16dp"
             android:paddingBottom="4dp"
-            app:layout_scrollFlags="scroll|enterAlways">
+           >
 
             <ImageView
                 android:id="@+id/logo"

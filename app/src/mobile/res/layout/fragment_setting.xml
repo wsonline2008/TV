@@ -29,7 +29,7 @@
                 android:textColor="@color/white"
                 android:textSize="20sp"
                 android:textStyle="bold"
-                app:layout_scrollFlags="scroll|enterAlways" />
+                />
 
             <ImageView
                 android:id="@+id/transmit"
