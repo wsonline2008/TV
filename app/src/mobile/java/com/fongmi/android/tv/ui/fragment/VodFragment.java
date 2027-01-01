@@ -422,15 +422,17 @@ public class VodFragment extends BaseFragment implements SiteCallback, FilterCal
         return new RequestListener<Drawable>() {
             @Override
             public boolean onLoadFailed(@Nullable GlideException e, Object model, @NonNull Target<Drawable> target, boolean isFirstResource) {
-                mBinding.logo.getLayoutParams().width = ResUtil.dp2px(24);
+                mBinding.logo.getLayoutParams().width = ResUtil.dp2px(48);
                 mBinding.logo.getLayoutParams().height = ResUtil.dp2px(24);
+                mBinding.logo.setPadding(ResUtil.dp2px(12), 0, ResUtil.dp2px(12), 0);
                 return false;
             }
 
             @Override
             public boolean onResourceReady(@NonNull Drawable resource, @NonNull Object model, Target<Drawable> target, @NonNull DataSource dataSource, boolean isFirstResource) {
-                mBinding.logo.getLayoutParams().width = ResUtil.dp2px(32);
+                mBinding.logo.getLayoutParams().width = ResUtil.dp2px(64);
                 mBinding.logo.getLayoutParams().height = ResUtil.dp2px(32);
+                mBinding.logo.setPadding(ResUtil.dp2px(16), 0, ResUtil.dp2px(16), 0);
                 return false;
             }
         };
