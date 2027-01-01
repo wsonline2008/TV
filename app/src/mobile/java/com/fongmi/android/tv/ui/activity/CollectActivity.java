@@ -142,7 +142,7 @@ public class CollectActivity extends BaseActivity implements CustomScroller.Call
     private void setViewType(int viewType) {
         int count = Math.max(1, Product.getColumn(this) - 1);
         mSearchAdapter.setViewType(viewType, count);
-        mSearchAdapter.setSize(Product.getSpec(this, ResUtil.dp2px(120) + ResUtil.mm2px(count + 1), count));
+        mSearchAdapter.setSize(Product.getSpec(this, ResUtil.dp2px(120) + ResUtil.mm2px((count + 1) * 0.5f), count));
         ((GridLayoutManager) mBinding.recycler.getLayoutManager()).setSpanCount(mSearchAdapter.isGrid() ? count : 1);
         mBinding.view.setImageResource(mSearchAdapter.isGrid() ? R.drawable.ic_action_list : R.drawable.ic_action_grid);
     }

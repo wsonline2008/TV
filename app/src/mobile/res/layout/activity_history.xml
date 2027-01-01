@@ -52,10 +52,10 @@
             android:layout_height="match_parent"
             android:clipChildren="false"
             android:clipToPadding="false"
-            android:paddingStart="0.5mm"
-            android:paddingEnd="0.5mm"
-            android:paddingTop="0.5mm"
-            android:paddingBottom="0.5mm" />
+            android:paddingStart="0.25mm"
+            android:paddingEnd="0.25mm"
+            android:paddingTop="0.25mm"
+            android:paddingBottom="0.25mm" />
 
     </FrameLayout>
 </LinearLayout>

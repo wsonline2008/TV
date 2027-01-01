@@ -146,7 +146,7 @@
             android:clipChildren="false"
             android:clipToPadding="false"
             android:overScrollMode="never"
-            android:padding="0.5mm"
+            android:padding="0.25mm"
             app:layoutManager="androidx.recyclerview.widget.GridLayoutManager"
             app:spanCount="2"
             tools:listitem="@layout/adapter_vod_rect" />

@@ -28,8 +28,8 @@ public class Product {
 
     public static int[] getSpec(Context context, Style style) {
         int column = getColumn(context, style);
-        // 1mm spacing: container padding 0.5mm x2 + item margin 0.5mm x2 per column
-        int space = ResUtil.mm2px(column + 1);
+        // 0.5mm spacing: container padding 0.25mm x2 + item margin 0.25mm x2 per column
+        int space = ResUtil.mm2px((column + 1) * 0.5f);
         if (style.isOval()) space += ResUtil.dp2px(column * 16);
         return getSpec(context, space, column, style);
     }

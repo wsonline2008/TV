@@ -4,7 +4,7 @@
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:layout_margin="0.5mm"
+    android:layout_margin="0.25mm"
     android:background="@drawable/shape_vod_list"
     android:foreground="@drawable/shape_vod"
     android:gravity="center_vertical"
