@@ -55,6 +55,16 @@ public class TypeAdapter extends RecyclerView.Adapter<TypeAdapter.ViewHolder> {
         notifyItemRangeChanged(0, mItems.size());
     }
 
+    public List<Class> getItems() {
+        return mItems;
+    }
+
+    public void setItems(List<Class> items) {
+        mItems.clear();
+        mItems.addAll(items);
+        notifyDataSetChanged();
+    }
+
     public Class get(int position) {
         return mItems.get(position);
     }

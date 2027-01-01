@@ -3,6 +3,7 @@ package com.fongmi.android.tv.ui.fragment;
 import android.Manifest;
 import android.app.Activity;
 import android.content.Intent;
+import android.graphics.Rect;
 import android.graphics.drawable.Drawable;
 import android.text.TextUtils;
 import android.view.LayoutInflater;
@@ -16,6 +17,7 @@ import androidx.fragment.app.FragmentManager;
 import androidx.fragment.app.FragmentStatePagerAdapter;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.viewbinding.ViewBinding;
+import androidx.recyclerview.widget.RecyclerView;
 import androidx.viewpager.widget.ViewPager;
 
 import com.bumptech.glide.Glide;
@@ -49,7 +51,6 @@ import com.fongmi.android.tv.ui.activity.VideoActivity;
 import com.fongmi.android.tv.ui.adapter.TypeAdapter;
 import com.fongmi.android.tv.ui.base.BaseFragment;
 import com.fongmi.android.tv.ui.dialog.FilterDialog;
-import com.fongmi.android.tv.ui.dialog.HistoryDialog;
 import com.fongmi.android.tv.ui.dialog.LinkDialog;
 import com.fongmi.android.tv.ui.dialog.ReceiveDialog;
 import com.fongmi.android.tv.ui.dialog.SiteDialog;
@@ -59,6 +60,8 @@ import com.fongmi.android.tv.utils.Notify;
 import com.fongmi.android.tv.utils.ResUtil;
 import com.fongmi.android.tv.utils.UrlUtil;
 import com.github.catvod.net.OkHttp;
+import com.google.android.flexbox.FlexDirection;
+import com.google.android.flexbox.FlexboxLayoutManager;
 import com.google.common.net.HttpHeaders;
 import com.permissionx.guolindev.PermissionX;
 
@@ -80,6 +83,7 @@ public class VodFragment extends BaseFragment implements SiteCallback, FilterCal
     private FragmentVodBinding mBinding;
     private SiteViewModel mViewModel;
     private TypeAdapter mAdapter;
+    private TypeAdapter mAllAdapter;
     private Runnable mRunnable;
     private List<String> mHots;
     private Result mResult;
@@ -130,6 +134,7 @@ public class VodFragment extends BaseFragment implements SiteCallback, FilterCal
             public void onPageSelected(int position) {
                 mBinding.type.smoothScrollToPosition(position);
                 mAdapter.setActivated(position);
+                mAllAdapter.notifyDataSetChanged();
                 setFabVisible(position);
             }
         });
@@ -138,19 +143,31 @@ public class VodFragment extends BaseFragment implements SiteCallback, FilterCal
     private void setSiteText() {
         String site = getSite().getName();
         mBinding.site.setText(site);
-        if (!Setting.isHotWord()) mBinding.hot.setText(site);
+        if (!Setting.isHotWord()) mBinding.hot.setText(R.string.search_keyword);
     }
 
     private void setAppBarView() {
-        mBinding.searchInput.setVisibility(Setting.isHomeDisplayName() ? View.GONE : View.VISIBLE);
-        mBinding.siteView.setVisibility(Setting.isHomeDisplayName() ? View.VISIBLE : View.GONE);
-        mBinding.searchIcon.setVisibility(Setting.isHomeDisplayName() ? View.VISIBLE : View.GONE);
+        mBinding.searchInput.setVisibility(View.VISIBLE);
+        mBinding.siteView.setVisibility(View.VISIBLE);
+        mBinding.searchIcon.setVisibility(View.GONE);
     }
 
     private void setRecyclerView() {
         mBinding.type.setHasFixedSize(true);
         mBinding.type.setItemAnimator(null);
         mBinding.type.setAdapter(mAdapter = new TypeAdapter(this));
+        mBinding.typeAll.setItemAnimator(null);
+        mBinding.typeAll.setLayoutManager(new FlexboxLayoutManager(getContext(), FlexDirection.ROW));
+        mBinding.typeAll.setAdapter(mAllAdapter = new TypeAdapter((position, item) -> {
+            hideTypeAll();
+            onItemClick(position, item);
+        }));
+        mBinding.typeAll.addItemDecoration(new RecyclerView.ItemDecoration() {
+            @Override
+            public void getItemOffsets(@NonNull Rect outRect, @NonNull View view, @NonNull RecyclerView parent, @NonNull RecyclerView.State state) {
+                outRect.bottom = ResUtil.dp2px(12);
+            }
+        });
         mBinding.pager.setAdapter(new PageAdapter(getChildFragmentManager()));
     }
 
@@ -163,7 +180,7 @@ public class VodFragment extends BaseFragment implements SiteCallback, FilterCal
         if (mRunnable != null) App.removeCallbacks(mRunnable);
         if (!Setting.isHotWord()) {
             mHots = new ArrayList<>();
-            mBinding.hot.setText(getSite().getName());
+            mBinding.hot.setText(R.string.search_keyword);
             return;
         }
         initHot();
@@ -202,6 +219,7 @@ public class VodFragment extends BaseFragment implements SiteCallback, FilterCal
 
     private void setAdapter(Result result) {
         mAdapter.addAll(handle(result));
+        mAllAdapter.setItems(mAdapter.getItems());
         mBinding.pager.getAdapter().notifyDataSetChanged();
         setFabVisible(0);
         hideProgress();
@@ -240,12 +258,26 @@ public class VodFragment extends BaseFragment implements SiteCallback, FilterCal
     }
 
     private void onLogo(View view) {
-        if (Setting.isHomeDisplayName()) HistoryDialog.create(this).type(0).show();
-        else SiteDialog.create(this).change().show();
+        SiteDialog.create(this).change().show();
     }
 
     private void onSite(View view) {
-        SiteDialog.create(this).change().show();
+        if (mBinding.typeAll.getVisibility() == View.VISIBLE) hideTypeAll();
+        else showTypeAll();
+    }
+
+    private void showTypeAll() {
+        mAllAdapter.setItems(mAdapter.getItems());
+        mBinding.typeAll.setVisibility(View.VISIBLE);
+        mBinding.filter.setVisibility(View.GONE);
+        mBinding.link.setVisibility(View.GONE);
+        mBinding.top.setVisibility(View.INVISIBLE);
+    }
+
+    private void hideTypeAll() {
+        if (mBinding.typeAll.getVisibility() != View.VISIBLE) return;
+        mBinding.typeAll.setVisibility(View.GONE);
+        setFabVisible(mBinding.pager.getCurrentItem());
     }
 
     private boolean onRefresh(View view) {
@@ -301,7 +333,9 @@ public class VodFragment extends BaseFragment implements SiteCallback, FilterCal
         setSiteText();
         showProgress();
         setFabVisible(0);
+        hideTypeAll();
         mAdapter.clear();
+        mAllAdapter.clear();
         mViewModel.homeContent();
         mBinding.pager.setAdapter(new PageAdapter(getChildFragmentManager()));
     }
@@ -424,6 +458,7 @@ public class VodFragment extends BaseFragment implements SiteCallback, FilterCal
     public void onItemClick(int position, Class item) {
         mBinding.pager.setCurrentItem(position);
         mAdapter.setActivated(position);
+        mAllAdapter.notifyDataSetChanged();
     }
 
     @Override
@@ -440,6 +475,10 @@ public class VodFragment extends BaseFragment implements SiteCallback, FilterCal
 
     @Override
     public boolean canBack() {
+        if (mBinding.typeAll.getVisibility() == View.VISIBLE) {
+            hideTypeAll();
+            return false;
+        }
         if (mBinding.pager.getAdapter() == null) return true;
         if (mBinding.pager.getAdapter().getCount() == 0) return true;
         return getFragment().canBack();
