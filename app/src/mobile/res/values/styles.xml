@@ -58,6 +58,7 @@
 
     <style name="Indicator" parent="Widget.Material3.BottomNavigationView.ActiveIndicator">
         <item name="android:color">@color/indicator</item>
+        <item name="android:height">28dp</item>
     </style>
 
 </resources>
