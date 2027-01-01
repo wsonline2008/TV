@@ -170,7 +170,7 @@ public class VodFragment extends BaseFragment implements SiteCallback, FilterCal
         mBinding.typeAll.addItemDecoration(new RecyclerView.ItemDecoration() {
             @Override
             public void getItemOffsets(@NonNull Rect outRect, @NonNull View view, @NonNull RecyclerView parent, @NonNull RecyclerView.State state) {
-                outRect.bottom = ResUtil.dp2px(12);
+                outRect.bottom = ResUtil.mm2px(1);
             }
         });
         setPanelOutsideClose(mBinding.typeAll, this::hideTypeAll);
