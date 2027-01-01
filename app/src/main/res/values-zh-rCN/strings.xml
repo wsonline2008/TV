@@ -98,6 +98,7 @@
     <string name="setting_remove_ad">跳过广告分片</string>
     <string name="setting_small_window_back_key">小窗返回键</string>
     <string name="setting_home_display_name">首页显示站源</string>
+    <string name="setting_hot_word">热搜词</string>
     <string name="setting_home_ui">首页UI</string>
     <string name="setting_home_buttons">首页按钮</string>
     <string name="setting_doh">DoH</string>

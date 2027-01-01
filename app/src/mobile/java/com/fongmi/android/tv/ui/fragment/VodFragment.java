@@ -108,8 +108,7 @@ public class VodFragment extends BaseFragment implements SiteCallback, FilterCal
         setAppBarView();
         setViewModel();
         showProgress();
-        initHot();
-        getHot();
+        refreshHot();
     }
 
     @Override
@@ -139,6 +138,7 @@ public class VodFragment extends BaseFragment implements SiteCallback, FilterCal
     private void setSiteText() {
         String site = getSite().getName();
         mBinding.site.setText(site);
+        if (!Setting.isHotWord()) mBinding.hot.setText(site);
     }
 
     private void setAppBarView() {
@@ -159,12 +159,24 @@ public class VodFragment extends BaseFragment implements SiteCallback, FilterCal
         mViewModel.result.observe(getViewLifecycleOwner(), result -> setAdapter(mResult = result));
     }
 
+    private void refreshHot() {
+        if (mRunnable != null) App.removeCallbacks(mRunnable);
+        if (!Setting.isHotWord()) {
+            mHots = new ArrayList<>();
+            mBinding.hot.setText(getSite().getName());
+            return;
+        }
+        initHot();
+        getHot();
+    }
+
     private void initHot() {
         mHots = Hot.get(Setting.getHot());
         App.post(mRunnable = this::updateHot, 0);
     }
 
     private void getHot() {
+        if (!Setting.isHotWord()) return;
         OkHttp.newCall("https://api.web.360kan.com/v1/rank?cat=1", Headers.of(HttpHeaders.REFERER, "https://www.360kan.com/rank/general")).enqueue(new Callback() {
             @Override
             public void onResponse(@NonNull Call call, @NonNull Response response) throws IOException {
@@ -174,6 +186,7 @@ public class VodFragment extends BaseFragment implements SiteCallback, FilterCal
     }
 
     private void updateHot() {
+        if (!Setting.isHotWord()) return;
         App.post(mRunnable, 10 * 1000);
         if (mHots.isEmpty() || mHots.size() < 10) return;
         mBinding.hot.setText(mHots.get(new SecureRandom().nextInt(11)));
@@ -263,7 +276,8 @@ public class VodFragment extends BaseFragment implements SiteCallback, FilterCal
     }
 
     private void onSearch(View view) {
-        CollectActivity.start(getActivity(), mBinding.hot.getText().toString());
+        if (Setting.isHotWord()) CollectActivity.start(getActivity(), mBinding.hot.getText().toString());
+        else CollectActivity.start(getActivity());
     }
 
     private void onSearchIcon(View view) {
@@ -373,6 +387,7 @@ public class VodFragment extends BaseFragment implements SiteCallback, FilterCal
             case CONFIG:
                 setAppBarView();
                 setLogo();
+                refreshHot();
                 break;
         }
     }

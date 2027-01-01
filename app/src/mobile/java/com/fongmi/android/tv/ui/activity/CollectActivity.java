@@ -204,11 +204,21 @@ public class CollectActivity extends BaseActivity implements CustomScroller.Call
     }
 
     private void getHot() {
+        if (!Setting.isHotWord()) {
+            mWordAdapter.clear();
+            mBinding.word.setVisibility(View.GONE);
+            mBinding.wordRecycler.setVisibility(View.GONE);
+            return;
+        }
+        mBinding.word.setVisibility(View.VISIBLE);
+        mBinding.wordRecycler.setVisibility(View.VISIBLE);
         mBinding.word.setText(R.string.search_hot);
         mWordAdapter.addAll(Hot.get(Setting.getHot()));
     }
 
     private void getSuggest(String text) {
+        mBinding.word.setVisibility(View.VISIBLE);
+        mBinding.wordRecycler.setVisibility(View.VISIBLE);
         mBinding.word.setText(R.string.search_suggest);
         mWordAdapter.clear();
         OkHttp.newCall("https://tv.aiseet.atianqi.com/i-tvbin/qtv_video/search/get_search_smart_box?format=json&page_num=0&page_size=20&key=" + URLEncoder.encode(text)).enqueue(new Callback() {

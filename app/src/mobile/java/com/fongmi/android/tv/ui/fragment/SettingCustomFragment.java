@@ -49,6 +49,7 @@ public class SettingCustomFragment extends BaseFragment {
         mBinding.incognitoText.setText(getSwitch(Setting.isIncognito()));
         mBinding.aggregatedSearchText.setText(getSwitch(Setting.isAggregatedSearch()));
         mBinding.homeDisplayNameText.setText(getSwitch(Setting.isHomeDisplayName()));
+        mBinding.hotWordText.setText(getSwitch(Setting.isHotWord()));
         mBinding.siteSearchText.setText(getSwitch(Setting.isSiteSearch()));
         mBinding.removeAdText.setText(getSwitch(Setting.isRemoveAd()));
         mBinding.languageText.setText((lang = ResUtil.getStringArray(R.array.select_language))[Setting.getLanguage()]);
@@ -63,6 +64,7 @@ public class SettingCustomFragment extends BaseFragment {
         mBinding.incognito.setOnClickListener(this::setIncognito);
         mBinding.aggregatedSearch.setOnClickListener(this::setAggregatedSearch);
         mBinding.homeDisplayName.setOnClickListener(this::setHomeDisplayName);
+        mBinding.hotWord.setOnClickListener(this::setHotWord);
         mBinding.siteSearch.setOnClickListener(this::setSiteSearch);
         mBinding.removeAd.setOnClickListener(this::setRemoveAd);
         mBinding.language.setOnClickListener(this::setLanguage);
@@ -110,6 +112,12 @@ public class SettingCustomFragment extends BaseFragment {
     private void setHomeDisplayName(View view) {
         Setting.putHomeDisplayName(!Setting.isHomeDisplayName());
         mBinding.homeDisplayNameText.setText(getSwitch(Setting.isHomeDisplayName()));
+        RefreshEvent.config();
+    }
+
+    private void setHotWord(View view) {
+        Setting.putHotWord(!Setting.isHotWord());
+        mBinding.hotWordText.setText(getSwitch(Setting.isHotWord()));
         RefreshEvent.config();
     }
 

@@ -50,6 +50,14 @@ public class Setting {
         Prefers.put("hot", hot);
     }
 
+    public static boolean isHotWord() {
+        return Prefers.getBoolean("hot_word", false);
+    }
+
+    public static void putHotWord(boolean hot) {
+        Prefers.put("hot_word", hot);
+    }
+
     public static String getUa() {
         return Prefers.getString("ua");
     }

@@ -99,6 +99,7 @@
     <string name="setting_remove_ad">Skip ad segments</string>
     <string name="setting_small_window_back_key">Small window back key</string>
     <string name="setting_home_display_name">Home display name</string>
+    <string name="setting_hot_word">Hot words</string>
     <string name="setting_home_ui">Home ui style</string>
     <string name="setting_home_buttons">Home buttons</string>
     <string name="setting_doh">DoH</string>
