@@ -290,10 +290,12 @@ public class SettingFragment extends BaseFragment implements BackupCallback, Con
     }
 
     private void setWallDefault(View view) {
+        Setting.putWallMode(0);
         WallConfig.refresh(Setting.getWall() == 4 ? 1 : Setting.getWall() + 1);
     }
 
     private void setWallRefresh(View view) {
+        Setting.putWallMode(0);
         Notify.progress(getActivity());
         WallConfig.get().load(new Callback() {
             @Override

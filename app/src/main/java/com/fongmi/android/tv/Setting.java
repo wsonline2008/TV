@@ -74,6 +74,30 @@ public class Setting {
         Prefers.put("wall", wall);
     }
 
+    public static int getWallMode() {
+        return Prefers.getInt("wall_mode", 0);
+    }
+
+    public static void putWallMode(int mode) {
+        Prefers.put("wall_mode", mode);
+    }
+
+    public static String getWallUrl() {
+        return Prefers.getString("wall_url");
+    }
+
+    public static void putWallUrl(String url) {
+        Prefers.put("wall_url", url);
+    }
+
+    public static int getWallColor() {
+        return Prefers.getInt("wall_color", 0xFF000000);
+    }
+
+    public static void putWallColor(int color) {
+        Prefers.put("wall_color", color);
+    }
+
     public static int getReset() {
         return Prefers.getInt("reset", 0);
     }

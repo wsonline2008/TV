@@ -2,6 +2,7 @@ package com.fongmi.android.tv.ui.base;
 
 import android.app.Activity;
 import android.graphics.Color;
+import android.graphics.drawable.ColorDrawable;
 import android.graphics.drawable.Drawable;
 import android.os.Build;
 import android.os.Bundle;
@@ -119,7 +120,11 @@ public abstract class BaseActivity extends AppCompatActivity {
     private void refreshWall() {
         try {
             if (!customWall()) return;
-            File file = FileUtil.getWall(Setting.getWall());
+            if (Setting.getWallMode() == 2) {
+                getWindow().setBackgroundDrawable(new ColorDrawable(Setting.getWallColor()));
+                return;
+            }
+            File file = FileUtil.getWall(Setting.getWallMode() == 1 ? 0 : Setting.getWall());
             if (file.exists() && file.length() > 0) getWindow().setBackgroundDrawable(Drawable.createFromPath(file.getAbsolutePath()));
             else getWindow().setBackgroundDrawableResource(ResUtil.getDrawable(file.getName()));
         } catch (Exception e) {

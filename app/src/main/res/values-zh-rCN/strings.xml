@@ -99,6 +99,12 @@
     <string name="setting_small_window_back_key">小窗返回键</string>
     <string name="setting_home_display_name">首页显示站源</string>
     <string name="setting_hot_word">热搜词</string>
+    <string name="setting_background">背景</string>
+    <string name="setting_background_url">壁纸地址</string>
+    <string name="setting_background_url_hint">https://example.com/wallpaper.jpg</string>
+    <string name="setting_background_color">单色</string>
+    <string name="setting_background_brightness">明度</string>
+    <string name="setting_background_error">壁纸加载失败</string>
     <string name="setting_home_ui">首页UI</string>
     <string name="setting_home_buttons">首页按钮</string>
     <string name="setting_doh">DoH</string>
@@ -226,6 +232,11 @@
         <item>高</item>
     </string-array>
 
+    <string-array name="select_background">
+        <item>默认</item>
+        <item>壁纸</item>
+        <item>单色</item>
+    </string-array>
     <string-array name="select_size">
         <item>小</item>
         <item>中</item>

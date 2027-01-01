@@ -100,6 +100,12 @@
     <string name="setting_small_window_back_key">Small window back key</string>
     <string name="setting_home_display_name">Home display name</string>
     <string name="setting_hot_word">Hot words</string>
+    <string name="setting_background">Background</string>
+    <string name="setting_background_url">Wallpaper URL</string>
+    <string name="setting_background_url_hint">https://example.com/wallpaper.jpg</string>
+    <string name="setting_background_color">Solid color</string>
+    <string name="setting_background_brightness">Brightness</string>
+    <string name="setting_background_error">Failed to load wallpaper</string>
     <string name="setting_home_ui">Home ui style</string>
     <string name="setting_home_buttons">Home buttons</string>
     <string name="setting_doh">DoH</string>
@@ -232,6 +238,11 @@
         <item>High</item>
     </string-array>
 
+    <string-array name="select_background">
+        <item>Default</item>
+        <item>Wallpaper</item>
+        <item>Solid color</item>
+    </string-array>
     <string-array name="select_size">
         <item>Small</item>
         <item>Medium</item>
